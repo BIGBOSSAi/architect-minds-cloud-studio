@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architect Minds Cloud Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surf:#161b22;--panel:#1c2128;--card:#22272e;
+  --brd:#30363d;--brd2:#444c56;--txt:#e6edf3;--muted:#8b949e;
+  --blue:#1f6feb;--gold:#d29922;--green:#3fb950;--red:#f85149;--cyan:#39d353;
+  --font-title:'Bebas Neue',sans-serif;--font-ui:'Rajdhani',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --muted2:#94a3b8;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:var(--font-ui);font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--surf)}::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:2px}
+#app{display:flex;flex-direction:column;height:100%}
+
+/* ── MENUBAR ── */
+#menubar{height:36px;background:#090d13;border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 12px;gap:0;flex-shrink:0;box-shadow:0 1px 8px rgba(0,0,0,.5)}
+.logo-box{display:flex;align-items:center;gap:8px;margin-right:20px;flex-shrink:0}
+.logo-emblem{width:24px;height:24px;background:linear-gradient(135deg,var(--gold),#a07015);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--font-title);font-size:14px;color:#0d1117;font-weight:900}
+.logo-text{font-family:var(--font-title);font-size:17px;letter-spacing:1.5px;background:linear-gradient(90deg,var(--gold),#f0c040);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.menu-item{padding:0 10px;height:36px;display:flex;align-items:center;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer;letter-spacing:.3px;transition:all .15s;border-bottom:2px solid transparent;position:relative}
+.menu-item:hover{color:var(--txt);border-bottom-color:var(--gold)}
+.menu-sep{width:1px;height:18px;background:var(--brd);margin:0 6px}
+.menu-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hbtn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .15s;white-space:nowrap;font-family:var(--font-ui);letter-spacing:.5px}
+.hbtn:disabled{opacity:.4;cursor:not-allowed}
+.hbtn-gold{background:var(--gold);color:#0d1117;border-color:var(--gold)}.hbtn-gold:hover:not(:disabled){background:#e0a820}
+.hbtn-ghost{background:transparent;color:var(--muted);border-color:var(--brd)}.hbtn-ghost:hover:not(:disabled){background:var(--panel);color:var(--txt)}
+.hbtn-green{background:rgba(63,185,80,.15);color:var(--green);border-color:rgba(63,185,80,.3)}.hbtn-green:hover{background:rgba(63,185,80,.25)}
+
+/* ── TOOLBAR ── */
+#toolbar{height:32px;background:var(--surf);border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 8px;gap:3px;flex-shrink:0}
+.kb-hint{font-size:9px;color:var(--brd2);margin-left:auto;font-family:var(--font-mono);letter-spacing:.5px}
+.tbtn{height:24px;padding:0 8px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid transparent;border-radius:3px;transition:all .15s;letter-spacing:.3px;user-select:none}
+.tbtn:hover{background:var(--card);color:var(--txt);border-color:var(--brd)}
+.tbtn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tb-sep{width:1px;height:16px;background:var(--brd);margin:0 4px}
+.view-group{display:flex;background:var(--card);border:1px solid var(--brd);border-radius:4px;overflow:hidden}
+.view-btn{padding:3px 10px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border-right:1px solid var(--brd);transition:all .15s;letter-spacing:.3px;user-select:none}
+.view-btn:last-child{border-right:none}
+.view-btn.on{background:var(--blue);color:#fff}
+.view-btn:not(.on):hover{background:var(--panel);color:var(--txt)}
+
+/* ── DRAW TOOLBAR ── */
+#draw-toolbar{height:34px;background:#0a1018;border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 10px;gap:4px;flex-shrink:0;display:none}
+#draw-toolbar.visible{display:flex}
+.draw-mode-badge{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--gold);background:rgba(210,153,34,.12);border:1px solid rgba(210,153,34,.25);padding:2px 7px;border-radius:3px;margin-right:6px;font-family:var(--font-mono)}
+.dtbtn{height:26px;min-width:36px;padding:0 8px;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid var(--brd);border-radius:3px;transition:all .12s;letter-spacing:.3px;user-select:none;background:var(--card)}
+.dtbtn:hover{background:var(--panel);color:var(--txt);border-color:var(--brd2)}
+.dtbtn.on{background:rgba(31,111,235,.2);color:#60a5ff;border-color:rgba(31,111,235,.5)}
+.dtbtn.wall.on{background:rgba(60,60,60,.5);color:#ccc;border-color:#666}
+.dtbtn.door.on{background:rgba(248,81,73,.15);color:#f87171;border-color:rgba(248,81,73,.4)}
+.dtbtn.win.on{background:rgba(31,111,235,.15);color:#60a5fa;border-color:rgba(31,111,235,.4)}
+.dtbtn.dim.on{background:rgba(63,185,80,.15);color:#4ade80;border-color:rgba(63,185,80,.4)}
+.dt-sep{width:1px;height:18px;background:var(--brd);margin:0 4px}
+.snap-sel{background:var(--card);color:var(--txt);border:1px solid var(--brd);border-radius:3px;padding:3px 6px;font-size:10px;font-family:var(--font-mono);cursor:pointer;outline:none}
+.snap-sel:hover{border-color:var(--brd2)}
+
+/* ── WORKSPACE ── */
+#workspace{display:flex;flex:1;overflow:hidden;min-height:0}
+.rhandle{width:4px;background:var(--brd);cursor:ew-resize;transition:background .15s;flex-shrink:0}.rhandle:hover{background:var(--gold)}
+
+/* ── NAV PANEL ── */
+#nav-panel{width:220px;background:var(--surf);border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.nav-section{flex-shrink:0}
+.nav-hdr{padding:8px 12px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
+.sheet-list{flex:1;overflow-y:auto;padding:4px 0}
+.sheet-item{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.sheet-item:hover{background:var(--card);color:var(--txt)}
+.sheet-item.on{background:rgba(31,111,235,.12);border-left-color:var(--blue);color:var(--txt)}
+.sheet-num{font-family:var(--font-mono);font-size:9px;font-weight:600;background:var(--card);border:1px solid var(--brd);border-radius:3px;padding:1px 4px;color:var(--gold);min-width:26px;text-align:center;flex-shrink:0}
+.sheet-item.on .sheet-num{background:var(--blue);border-color:var(--blue);color:#fff}
+.sheet-name{font-size:11.5px;font-weight:500;color:var(--muted);letter-spacing:.2px}
+.sheet-item.on .sheet-name{color:var(--txt)}
+.sheet-status{width:6px;height:6px;border-radius:50%;background:var(--brd2);flex-shrink:0;margin-left:auto}
+.sheet-status.ok{background:var(--green);box-shadow:0 0 4px var(--green)}
+.sheet-status.draw{background:var(--blue);box-shadow:0 0 4px var(--blue)}
+.layers-list{overflow-y:auto;max-height:150px;padding:4px 0}
+.layer-item{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s;user-select:none}
+.layer-item:hover{background:var(--card)}
+.layer-item.hidden-layer{opacity:.4}
+.layer-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.layer-eye{font-size:10px;margin-left:auto;opacity:.6;transition:opacity .15s}
+.layer-item:hover .layer-eye{opacity:1}
+.nav-footer{padding:10px 12px;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:5px}
+
+/* ── CANVAS PANEL ── */
+#canvas-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#sheet-tabs{height:28px;background:var(--bg);border-bottom:1px solid var(--brd);display:flex;align-items:flex-end;padding:0 8px;gap:2px;overflow-x:auto;flex-shrink:0}
+.stab{height:22px;padding:0 12px;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer;background:var(--surf);border:1px solid var(--brd);border-bottom:none;border-radius:4px 4px 0 0;white-space:nowrap;letter-spacing:.3px;transition:all .15s;flex-shrink:0}
+.stab:hover{color:var(--txt)}
+.stab.on{background:white;color:#1a1a1a;border-color:var(--brd2)}
+.stab.rendered{color:var(--gold);border-top:2px solid var(--gold)}
+.stab.drawmode{color:#60a5ff;border-top:2px solid var(--blue)}
+.stab.on.rendered{background:white;color:#1a1a1a}
+.stab.on.drawmode{background:white;color:#1a1a1a}
+
+#canvas-viewport{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#3a3a3a;position:relative}
+#view-2d{flex:1;overflow:auto;background:#4a4a4a;position:absolute;inset:0}
+#view-2d.hidden{display:none!important}
+#canvas-scroll-inner{display:inline-block;padding:24px;min-width:100%;min-height:100%}
+#svg-container{position:relative;display:inline-block}
+#view-3d{flex:1;display:none;background:#0d1117;position:absolute;inset:0}
+#view-3d.active{display:flex}
+#three-canvas{width:100%;height:100%;display:block}
+#view-split{flex:1;display:none;position:absolute;inset:0}
+#view-split.active{display:flex}
+.split-2d{flex:1;overflow:auto;background:#4a4a4a;border-right:2px solid #444}
+.split-3d{flex:1;background:#0d1117;min-width:0;position:relative;height:100%}
+#three-canvas-split{width:100%;height:100%;display:block;position:absolute;inset:0}
+
+.canvas-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#ccc;padding:60px;min-height:200px;background:transparent;width:100%;min-height:100%}
+.canvas-empty-icon{font-size:56px;opacity:.25}
+.canvas-empty-title{font-family:var(--font-title);font-size:22px;letter-spacing:2px;opacity:.5;color:#ddd}
+.canvas-empty-sub{font-size:11px;opacity:.45;text-align:center;line-height:1.8;max-width:360px;color:#bbb}
+
+/* ── STATUSBAR ── */
+#statusbar2{height:24px;background:var(--bg);border-top:1px solid var(--brd);display:flex;align-items:center;padding:0 12px;gap:16px;flex-shrink:0;font-size:10.5px;color:var(--muted);font-family:var(--font-mono)}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:var(--brd2);flex-shrink:0}
+.sb-dot.g{background:var(--green);box-shadow:0 0 5px var(--green)}
+.sb-dot.y{background:var(--gold);animation:pulse 1s infinite}
+.sb-dot.r{background:var(--red)}
+.sb-dot.b{background:var(--blue);box-shadow:0 0 5px var(--blue)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sb-sep{width:1px;height:12px;background:var(--brd)}
+.zoom-ctrls{display:flex;align-items:center;gap:4px;margin-left:auto}
+.zc{font-size:10px;color:var(--muted);width:38px;text-align:center;font-family:var(--font-mono)}
+.zbtn{width:20px;height:20px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--brd);border-radius:3px;cursor:pointer;font-size:14px;color:var(--muted);transition:all .15s;font-weight:700;line-height:1}
+.zbtn:hover{background:var(--panel);color:var(--txt)}
+
+/* ── RIGHT PANEL ── */
+#right-panel{width:330px;background:var(--surf);border-left:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--brd);background:var(--bg);padding:6px 8px 0;gap:2px}
+.tab{padding:5px 12px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:4px 4px 0 0;border:1px solid transparent;border-bottom:none;transition:all .15s;letter-spacing:.3px}
+.tab:hover{color:var(--txt)}
+.tab.on{background:var(--panel);color:var(--gold);border-color:var(--brd);border-bottom-color:var(--panel)}
+.tpane{flex:1;overflow:hidden;display:none;flex-direction:column}
+.tpane.on{display:flex}
+.code-toolbar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--brd);background:var(--card);flex-shrink:0}
+.code-info{font-size:10px;color:var(--muted);font-family:var(--font-mono)}
+.badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.badge-g{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+.badge-r{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.badge-y{background:rgba(210,153,34,.15);color:var(--gold);border:1px solid rgba(210,153,34,.3)}
+#code-editor{flex:1;width:100%;background:#0d1117;color:#9ece6a;border:none;resize:none;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;padding:10px;outline:none;caret-color:var(--gold);tab-size:2}
+.err-box{background:#1a0808;border-top:1px solid #5a1515;padding:6px 10px;max-height:80px;overflow-y:auto;flex-shrink:0;display:none}
+.err-item{font-size:10px;color:#ff8a8a;font-family:var(--font-mono);line-height:1.6}
+
+/* ── AI PANE ── */
+.ai-wrap{flex:1;display:flex;flex-direction:column;padding:12px;gap:10px;overflow:hidden;position:relative}
+.ai-title{font-family:var(--font-title);font-size:22px;letter-spacing:2px;color:var(--gold)}
+.ai-sub{font-size:11px;color:var(--muted);line-height:1.6}
+textarea.ai-in{flex:1;background:#0d1117;color:var(--txt);border:1px solid var(--brd);border-radius:5px;padding:10px;font-size:12px;resize:none;outline:none;font-family:var(--font-ui);line-height:1.65;min-height:80px}
+textarea.ai-in:focus{border-color:var(--gold)}
+.qchips{display:flex;flex-wrap:wrap;gap:5px}
+.qchip{display:inline-block;background:var(--card);border:1px solid var(--brd);border-radius:4px;padding:3px 8px;font-size:10.5px;color:var(--muted);cursor:pointer;transition:all .15s}
+.qchip:hover{border-color:var(--gold);color:var(--gold)}
+.ai-result{display:none;font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--brd);border-radius:4px;padding:8px;line-height:1.6;max-height:80px;overflow-y:auto}
+.ai-overlay{position:absolute;inset:0;background:rgba(13,17,23,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10}
+.ai-overlay.show{display:flex}
+.ai-spinner{width:40px;height:40px;border:2px solid var(--brd);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+.ai-spin-txt{font-family:var(--font-mono);font-size:12px;color:var(--gold)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── PROPERTIES PANE ── */
+.props-wrap{flex:1;overflow-y:auto;padding:10px}
+.prop-group{background:var(--card);border:1px solid var(--brd);border-radius:5px;margin-bottom:8px;overflow:hidden}
+.prop-hdr{padding:7px 10px;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:6px}
+.prop-row{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;border-bottom:1px solid rgba(48,54,61,.6)}
+.prop-row:last-child{border-bottom:none}
+.prop-key{font-size:11px;color:var(--muted)}
+.prop-val{font-size:11px;color:var(--txt);font-family:var(--font-mono);font-weight:500}
+.tog{position:relative;width:32px;height:17px;cursor:pointer}
+.tog input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;inset:0;background:var(--brd2);border-radius:999px;transition:.2s}
+.tog-sl:before{content:'';position:absolute;left:2px;top:2px;width:13px;height:13px;background:#fff;border-radius:50%;transition:.2s}
+.tog input:checked+.tog-sl{background:var(--gold)}
+.tog input:checked+.tog-sl:before{transform:translateX(15px)}
+.room-list{max-height:160px;overflow-y:auto}
+.room-item{display:flex;align-items:center;gap:8px;padding:4px 10px;border-bottom:1px solid rgba(48,54,61,.4);cursor:pointer;transition:background .1s}
+.room-item:last-child{border-bottom:none}
+.room-item:hover{background:rgba(255,255,255,.03)}
+.room-swatch{width:10px;height:10px;border-radius:2px;border:1px solid rgba(255,255,255,.15);flex-shrink:0}
+.room-name{font-size:11px;color:var(--txt);font-weight:500;flex:1}
+.room-sz{font-size:10px;color:var(--muted);font-family:var(--font-mono)}
+.cost-row{display:flex;justify-content:space-between;padding:3px 10px}
+.cost-key{font-size:10.5px;color:var(--muted)}
+.cost-val{font-size:10.5px;color:var(--txt);font-family:var(--font-mono)}
+.cost-total{padding:7px 10px;display:flex;justify-content:space-between;border-top:1px solid var(--brd);color:var(--green);font-family:var(--font-mono);font-weight:700;font-size:13px}
+.bom-row{display:flex;justify-content:space-between;padding:3px 10px}
+.bom-m{font-size:10px;color:var(--muted)}.bom-q{font-size:10px;color:var(--cyan);font-family:var(--font-mono)}
+
+/* ── DROPDOWNS ── */
+.dd{position:relative}
+.ddm{display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--card);border:1px solid var(--brd);border-radius:5px;min-width:165px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.7);overflow:hidden}
+.ddm.show{display:block}
+.ddi{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .1s}
+.ddi:hover{background:var(--panel);color:var(--txt)}
+.dds{height:1px;background:var(--brd);margin:3px 0}
+
+/* ── ROOM DIALOG ── */
+#room-dialog{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:500}
+#room-dialog.show{display:flex}
+.rdlg{background:var(--panel);border:1px solid var(--brd);border-radius:8px;padding:20px;width:280px;display:flex;flex-direction:column;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,.8)}
+.rdlg-title{font-family:var(--font-title);font-size:18px;letter-spacing:1px;color:var(--gold)}
+.rdlg label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.rdlg input,.rdlg select{background:var(--card);color:var(--txt);border:1px solid var(--brd);border-radius:4px;padding:6px 10px;font-size:13px;font-family:var(--font-ui);outline:none;width:100%}
+.rdlg input:focus,.rdlg select:focus{border-color:var(--gold)}
+.rdlg-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* ── NOTIFICATION ── */
+.notif{position:fixed;bottom:36px;right:12px;background:var(--card);border:1px solid var(--brd);border-radius:5px;padding:9px 14px;font-size:12px;z-index:600;box-shadow:0 4px 16px rgba(0,0,0,.6);transform:translateY(10px);opacity:0;transition:all .2s;pointer-events:none;font-family:var(--font-ui)}
+.notif.show{transform:none;opacity:1}
+.notif.ok{border-color:var(--green);color:var(--green)}
+.notif.err{border-color:var(--red);color:var(--red)}
+.notif.info{border-color:var(--gold);color:var(--gold)}
+
+select.sel{background:var(--card);color:var(--txt);border:1px solid var(--brd);border-radius:4px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:var(--font-ui);outline:none}
+select.sel:hover{border-color:var(--brd2)}
+
+/* Draw canvas overlay */
+#draw-canvas{position:absolute;top:0;left:0;z-index:10;pointer-events:none}
+#draw-canvas.active{pointer-events:all}
+
+/* ── PRINT ── */
+@media print{
+  #menubar,#toolbar,#draw-toolbar,#nav-panel,.rhandle,#right-panel,#statusbar2,#sheet-tabs{display:none!important}
+  #workspace{display:block!important}
+  #canvas-panel{width:100%!important}
+  #view-2d{position:static!important;overflow:visible!important}
+  #canvas-scroll-inner{padding:0!important}
+  body{background:white!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- MENUBAR -->
+<div id="menubar">
+  <div class="logo-box">
+    <div class="logo-emblem">A</div>
+    <span class="logo-text">ARCHITECT MINDS</span>
+    <span style="font-size:9px;color:var(--muted);letter-spacing:1px;margin-left:4px;margin-top:2px">CLOUD STUDIO</span>
+  </div>
+  <div class="menu-item">File</div>
+  <div class="menu-item">Edit</div>
+  <div class="menu-item">View</div>
+  <div class="menu-item">Insert</div>
+  <div class="menu-item">Generate</div>
+  <div class="menu-item">Export</div>
+  <div class="menu-item">Help</div>
+  <div class="menu-right">
+    <select class="sel" id="template-sel">
+      <option value="">Load Example</option>
+      <option value="residential">4BR Residential House</option>
+      <option value="villa">5BR Luxury Villa</option>
+      <option value="commercial">Commercial Office</option>
+      <option value="site">Site Plan</option>
+    </select>
+    <div class="menu-sep"></div>
+    <button class="hbtn hbtn-ghost" onclick="toggleDrawMode()" id="draw-toggle-btn" title="Toggle Draw Mode (D)">
+      ✏️ DRAW MODE
+    </button>
+    <button class="hbtn hbtn-ghost" onclick="doPrint()" title="Print / Export PDF">
+      🖨 PRINT
+    </button>
+    <button class="hbtn hbtn-gold" id="render-btn" onclick="doRender()">
+      <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg>
+      RENDER ALL SHEETS
+    </button>
+    <div class="dd">
+      <button class="hbtn hbtn-ghost" onclick="toggleExp()">
+        <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        EXPORT
+      </button>
+      <div class="ddm" id="exp-menu">
+        <div class="ddi" onclick="expSVG()">📐 SVG — Current Sheet</div>
+        <div class="ddi" onclick="expPY()">🐍 Python Source Code</div>
+        <div class="ddi" onclick="expJSON()">📋 Drawing JSON</div>
+        <div class="dds"></div>
+        <div class="ddi" style="opacity:.4;cursor:default">🖨 PDF Drawing Set (Pro)</div>
+        <div class="ddi" style="opacity:.4;cursor:default">📐 DXF/DWG (Pro)</div>
+        <div class="ddi" style="opacity:.4;cursor:default">📦 IFC BIM (Pro)</div>
+        <div class="ddi" style="opacity:.4;cursor:default">🏗 GLB 3D Model (Pro)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN TOOLBAR -->
+<div id="toolbar">
+  <div class="view-group">
+    <div class="view-btn on" id="vb-2d" onclick="setViewMode('2d')">2D PLAN</div>
+    <div class="view-btn" id="vb-3d" onclick="setViewMode('3d')">3D VIEW</div>
+    <div class="view-btn" id="vb-sp" onclick="setViewMode('split')">SPLIT</div>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tbtn" onclick="doZoom(.2)">＋ ZOOM IN</div>
+  <div class="tbtn" onclick="doZoom(-.2)">− ZOOM OUT</div>
+  <div class="tbtn" onclick="doZoom(0,true)">↺ FIT</div>
+  <div class="tb-sep"></div>
+  <span style="font-size:10.5px;color:var(--muted);font-family:var(--font-mono)" id="tb-scale">Scale: 1:96</span>
+  <span style="font-size:10px;color:var(--brd2);margin:0 6px">|</span>
+  <span style="font-size:10.5px;color:var(--muted);font-family:var(--font-mono)" id="tb-coords">0.0' , 0.0'</span>
+  <span class="kb-hint">
+    <span style="background:var(--card);border:1px solid var(--brd);border-radius:3px;padding:1px 5px;font-size:9px;color:var(--muted2)">Ctrl+Enter</span> Render &nbsp;
+    <span style="background:var(--card);border:1px solid var(--brd);border-radius:3px;padding:1px 5px;font-size:9px;color:var(--muted2)">Ctrl+0</span> Fit &nbsp;
+    <span style="background:var(--card);border:1px solid var(--brd);border-radius:3px;padding:1px 5px;font-size:9px;color:var(--muted2)">D</span> Draw
+  </span>
+</div>
+
+<!-- DRAW TOOLBAR -->
+<div id="draw-toolbar">
+  <span class="draw-mode-badge">DRAW MODE</span>
+  <div class="dtbtn on" id="dt-select" onclick="setDrawTool('select')" title="Select / Move (V)">▶ SELECT</div>
+  <div class="dt-sep"></div>
+  <div class="dtbtn wall" id="dt-wall" onclick="setDrawTool('wall')" title="Draw Wall (W)">⬜ WALL</div>
+  <div class="dtbtn" id="dt-room" onclick="setDrawTool('room')" title="Draw Room (R)">🏠 ROOM</div>
+  <div class="dtbtn door" id="dt-door" onclick="setDrawTool('door')" title="Place Door (O)">🚪 DOOR</div>
+  <div class="dtbtn win" id="dt-win" onclick="setDrawTool('window')" title="Place Window (N)">🪟 WINDOW</div>
+  <div class="dtbtn" id="dt-stair" onclick="setDrawTool('stair')" title="Draw Stairs (S)">🪜 STAIR</div>
+  <div class="dt-sep"></div>
+  <div class="dtbtn dim" id="dt-dim" onclick="setDrawTool('dim')" title="Dimension Line (M)">↔ DIM</div>
+  <div class="dtbtn" id="dt-text" onclick="setDrawTool('text')" title="Place Text (T)">T TEXT</div>
+  <div class="dt-sep"></div>
+  <div class="dtbtn" onclick="undoDraw()" title="Undo (Ctrl+Z)">↩ UNDO</div>
+  <div class="dtbtn" onclick="redoDraw()" title="Redo (Ctrl+Y)">↪ REDO</div>
+  <div class="dtbtn" style="color:var(--red);border-color:rgba(248,81,73,.3)" onclick="clearDrawSheet()" title="Clear current sheet">🗑 CLEAR</div>
+  <div class="dt-sep"></div>
+  <span style="font-size:10px;color:var(--muted);font-family:var(--font-mono)">Snap:</span>
+  <select class="snap-sel" id="snap-sel" onchange="DRAW.snap=+this.value">
+    <option value="0.5">0.5'</option>
+    <option value="1" selected>1'</option>
+    <option value="2">2'</option>
+    <option value="5">5'</option>
+  </select>
+  <div class="dtbtn" onclick="genCodeFromDraw()" title="Convert drawing to Python code" style="margin-left:auto;color:var(--gold);border-color:rgba(210,153,34,.3)">⚡ GEN CODE</div>
+</div>
+
+<!-- WORKSPACE -->
+<div id="workspace">
+  <!-- LEFT NAV -->
+  <div id="nav-panel">
+    <div class="nav-section">
+      <div class="nav-hdr"><span>DRAWING SET</span></div>
+      <div class="sheet-list" id="sheet-list"></div>
+    </div>
+    <div class="nav-section" style="border-top:1px solid var(--brd)">
+      <div class="nav-hdr"><span>LAYERS</span></div>
+      <div class="layers-list" id="layers-list">
+        <div class="layer-item" data-layer="walls" onclick="toggleLayer(this)"><div class="layer-dot" style="background:#1a1a1a;border:1px solid #888"></div><span>Walls</span><span class="layer-eye">👁</span></div>
+        <div class="layer-item" data-layer="doors" onclick="toggleLayer(this)"><div class="layer-dot" style="background:#cc2222"></div><span>Doors</span><span class="layer-eye">👁</span></div>
+        <div class="layer-item" data-layer="windows" onclick="toggleLayer(this)"><div class="layer-dot" style="background:#1a5dc4"></div><span>Windows</span><span class="layer-eye">👁</span></div>
+        <div class="layer-item" data-layer="dims" onclick="toggleLayer(this)"><div class="layer-dot" style="background:#27c93f"></div><span>Dimensions</span><span class="layer-eye">👁</span></div>
+        <div class="layer-item" data-layer="text" onclick="toggleLayer(this)"><div class="layer-dot" style="background:#d29922"></div><span>Annotations</span><span class="layer-eye">👁</span></div>
+        <div class="layer-item" data-layer="site" onclick="toggleLayer(this)"><div class="layer-dot" style="background:#c8e6c9"></div><span>Site/Landscape</span><span class="layer-eye">👁</span></div>
+        <div class="layer-item" data-layer="stairs" onclick="toggleLayer(this)"><div class="layer-dot" style="background:#bdbdbd"></div><span>Stairs/Structure</span><span class="layer-eye">👁</span></div>
+      </div>
+    </div>
+    <div class="nav-footer">
+      <div style="font-size:10px;color:var(--muted)">Active: <span id="nav-active" style="color:var(--gold)">—</span></div>
+      <div style="font-size:10px;color:var(--muted)">Rooms: <span id="nav-rooms" style="color:var(--txt)">—</span> | Scale: <span id="nav-scale" style="color:var(--txt)">—</span></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px" id="nav-tool-hint"></div>
+    </div>
+  </div>
+
+  <div class="rhandle" onmousedown="startRsz(event,'L')"></div>
+
+  <!-- CANVAS AREA -->
+  <div id="canvas-panel">
+    <div id="sheet-tabs"></div>
+    <div id="canvas-viewport">
+      <!-- 2D View -->
+      <div id="view-2d" onmousemove="trackCoords(event)" onwheel="onViewWheel(event)">
+        <div id="canvas-scroll-inner">
+          <div id="svg-container">
+            <div class="canvas-empty" id="empty-state">
+              <div class="canvas-empty-icon">🏗</div>
+              <div class="canvas-empty-title">ARCHITECT MINDS CLOUD STUDIO</div>
+              <div class="canvas-empty-sub">
+                Paste Python matplotlib code → click RENDER ALL SHEETS<br>
+                Or press <strong>D</strong> to enter Draw Mode and draw interactively<br>
+                Or use the AI assistant to describe your building<br>
+                Or load an example from the template selector above
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 3D View -->
+      <div id="view-3d">
+        <canvas id="three-canvas"></canvas>
+        <div style="position:absolute;bottom:12px;left:12px;font-size:10px;color:rgba(255,255,255,.4);font-family:var(--font-mono);pointer-events:none;line-height:1.7">
+          🖱 Drag to orbit &nbsp;|&nbsp; Scroll to zoom &nbsp;|&nbsp; Touch supported
+        </div>
+      </div>
+      <!-- Split View -->
+      <div id="view-split">
+        <div class="split-2d" id="split-2d-scroll" onmousemove="trackCoords(event)">
+          <div id="svg-container-split" style="display:inline-block;padding:20px"></div>
+        </div>
+        <div class="split-3d"><canvas id="three-canvas-split"></canvas></div>
+      </div>
+    </div>
+    <div id="statusbar2">
+      <div style="display:flex;align-items:center;gap:5px"><div class="sb-dot" id="sb-dot"></div><span id="sb-txt">Ready</span></div>
+      <div class="sb-sep"></div>
+      <span id="sb-sheet" style="color:var(--txt)">No sheet</span>
+      <div class="sb-sep"></div>
+      <span id="sb-dims">—</span>
+      <div class="sb-sep"></div>
+      <span id="sb-rooms">—</span>
+      <div class="zoom-ctrls">
+        <div class="zbtn" onclick="doZoom(.2)">+</div>
+        <span class="zc" id="zc">100%</span>
+        <div class="zbtn" onclick="doZoom(-.2)">−</div>
+        <div class="zbtn" onclick="doZoom(0,true)">↺</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rhandle" onmousedown="startRsz(event,'R')"></div>
+
+  <!-- RIGHT PANEL -->
+  <div id="right-panel">
+    <div class="tabs">
+      <div class="tab on" id="tab-code" onclick="sTab('code')">CODE</div>
+      <div class="tab" id="tab-ai" onclick="sTab('ai')">AI DESIGN</div>
+      <div class="tab" id="tab-props" onclick="sTab('props')">SHEETS</div>
+    </div>
+    <!-- CODE PANE -->
+    <div class="tpane on" id="pane-code">
+      <div class="code-toolbar">
+        <span class="code-info" id="code-info">Python · matplotlib · APL</span>
+        <span class="badge badge-y" id="code-badge">Ready</span>
+      </div>
+      <textarea id="code-editor" spellcheck="false" oninput="onCodeChange()" onkeydown="onCodeKey(event)"
+        placeholder="# Paste Python matplotlib architectural code here&#10;# OR use Draw Mode (press D)&#10;# OR use the AI tab&#10;&#10;import matplotlib.pyplot as plt&#10;import matplotlib.patches as patches&#10;..."></textarea>
+      <div class="err-box" id="err-box"></div>
+    </div>
+    <!-- AI PANE -->
+    <div class="tpane" id="pane-ai">
+      <div class="ai-wrap">
+        <div>
+          <div class="ai-title">AI ARCHITECT</div>
+          <div class="ai-sub" style="margin-top:4px">Describe your building — generates complete professional construction drawings</div>
+        </div>
+        <textarea class="ai-in" id="ai-input" placeholder="e.g. 4 bedroom two-story house on 80x45ft plot with living room, dining, kitchen, guest bedroom on ground floor. Master bedroom, 2 bedrooms, family room on first floor. Garage and parking."></textarea>
+        <button class="hbtn hbtn-gold" style="justify-content:center" id="ai-btn" onclick="doAI()">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
+          GENERATE CONSTRUCTION DRAWINGS
+        </button>
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">QUICK PROMPTS</div>
+          <div class="qchips">
+            <span class="qchip" onclick="setQ('5 bedroom beachside luxury villa, 120x60ft, 2 floors, pool, home gym, 3-car garage, master suite, cinema room')">🏖 Beach Villa</span>
+            <span class="qchip" onclick="setQ('3 bedroom bungalow, 50x35ft, single storey, open plan living-dining-kitchen, 2 bathrooms, front porch')">🏠 Bungalow</span>
+            <span class="qchip" onclick="setQ('commercial office building 3 floors 100x60ft reception open offices boardroom executive suite')">🏢 Office</span>
+            <span class="qchip" onclick="setQ('luxury 6 bedroom mansion 150x80ft 3 floors cinema wine cellar gym 4-car garage pool')">🏰 Mansion</span>
+            <span class="qchip" onclick="setQ('duplex apartment 60x40ft 2 units each with 3 bedrooms living dining kitchen 2 bathrooms')">🏗 Duplex</span>
+          </div>
+        </div>
+        <div class="ai-result" id="ai-result"></div>
+        <div class="ai-overlay" id="ai-overlay">
+          <div class="ai-spinner"></div>
+          <div class="ai-spin-txt" id="ai-spin-txt">Generating drawings…</div>
+        </div>
+      </div>
+    </div>
+    <!-- SHEETS/PROPS PANE -->
+    <div class="tpane" id="pane-props">
+      <div class="props-wrap">
+        <div class="prop-group">
+          <div class="prop-hdr">🏠 BUILDING</div>
+          <div class="prop-row"><span class="prop-key">Total Area</span><span class="prop-val" id="p-area">—</span></div>
+          <div class="prop-row"><span class="prop-key">Footprint</span><span class="prop-val" id="p-fp">—</span></div>
+          <div class="prop-row"><span class="prop-key">Floors</span><span class="prop-val" id="p-fl">—</span></div>
+          <div class="prop-row"><span class="prop-key">Floor Ht.</span><span class="prop-val" id="p-fh">—</span></div>
+          <div class="prop-row"><span class="prop-key">Rooms</span><span class="prop-val" id="p-rm">—</span></div>
+        </div>
+        <div class="prop-group">
+          <div class="prop-hdr">📐 DRAWING OPTIONS</div>
+          <div class="prop-row"><span class="prop-key">Show Grid</span><label class="tog"><input type="checkbox" id="tog-grid" checked onchange="rerender()"><span class="tog-sl"></span></label></div>
+          <div class="prop-row"><span class="prop-key">Dimensions</span><label class="tog"><input type="checkbox" id="tog-dims" checked onchange="rerender()"><span class="tog-sl"></span></label></div>
+          <div class="prop-row"><span class="prop-key">Labels</span><label class="tog"><input type="checkbox" id="tog-labels" checked onchange="rerender()"><span class="tog-sl"></span></label></div>
+          <div class="prop-row"><span class="prop-key">Door Swings</span><label class="tog"><input type="checkbox" id="tog-doors" checked onchange="rerender()"><span class="tog-sl"></span></label></div>
+          <div class="prop-row"><span class="prop-key">Windows</span><label class="tog"><input type="checkbox" id="tog-wins" checked onchange="rerender()"><span class="tog-sl"></span></label></div>
+          <div class="prop-row"><span class="prop-key">Hatch</span><label class="tog"><input type="checkbox" id="tog-hatch" checked onchange="rerender()"><span class="tog-sl"></span></label></div>
+        </div>
+        <div class="prop-group">
+          <div class="prop-hdr">🏢 ROOMS — ACTIVE SHEET</div>
+          <div class="room-list" id="room-list"></div>
+        </div>
+        <div class="prop-group">
+          <div class="prop-hdr">💰 COST ESTIMATE</div>
+          <div id="cost-bd"><div style="padding:10px;font-size:11px;color:var(--muted);text-align:center">Render to see estimate</div></div>
+        </div>
+        <div class="prop-group">
+          <div class="prop-hdr">🧱 BILL OF MATERIALS</div>
+          <div id="bom-bd"><div style="padding:10px;font-size:11px;color:var(--muted);text-align:center">Render to see BOM</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ROOM DIALOG -->
+<div id="room-dialog">
+  <div class="rdlg">
+    <div class="rdlg-title">NEW ROOM</div>
+    <label>Room Name<input type="text" id="rd-name" placeholder="e.g. Living Room" /></label>
+    <label>Room Type
+      <select id="rd-type">
+        <option value="living">Living Room</option>
+        <option value="bedroom">Bedroom</option>
+        <option value="master">Master Bedroom</option>
+        <option value="kitchen">Kitchen</option>
+        <option value="dining">Dining Room</option>
+        <option value="bathroom">Bathroom</option>
+        <option value="garage">Garage</option>
+        <option value="family">Family Room</option>
+        <option value="office">Office / Study</option>
+        <option value="hallway">Hallway</option>
+        <option value="default">Other</option>
+      </select>
+    </label>
+    <div class="rdlg-btns">
+      <button class="hbtn hbtn-ghost" id="rd-cancel">Cancel</button>
+      <button class="hbtn hbtn-gold" id="rd-ok">Add Room</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+<script>
+// ═══════════════════════════════════════════════════════
+// ARCHITECT MINDS CLOUD STUDIO — Full CAD Engine v2.0
+// ═══════════════════════════════════════════════════════
+
+const SHEET_DEFS=[
+  {id:'A1',name:'Site Plan',short:'SITE PLAN'},
+  {id:'A2',name:'Foundation Plan',short:'FOUNDATION'},
+  {id:'A3',name:'Structural Plan',short:'STRUCTURAL'},
+  {id:'A4',name:'Ground Floor Plan',short:'GF PLAN'},
+  {id:'A5',name:'First Floor Plan',short:'1F PLAN'},
+  {id:'A6',name:'Roof Plan',short:'ROOF PLAN'},
+  {id:'A7',name:'Elevations',short:'ELEVATIONS'},
+  {id:'A8',name:'Section View',short:'SECTIONS'},
+  {id:'A9',name:'MEP Layout',short:'MEP'},
+  {id:'A10',name:'3D Perspectives',short:'3D VIEWS'},
+];
+
+const ROOM_COLORS={
+  living:'#fef9e7',bedroom:'#ebf5fb',master:'#eef0ff',kitchen:'#fef5e7',
+  dining:'#fff0f0',bathroom:'#f9f0ff',garage:'#f0f0f0',family:'#f0fff0',
+  office:'#f0faff',hallway:'#f5f5f5',stairs:'#bdbdbd',default:'#f8f8f8'
+};
+
+const STATE={
+  currentSheet:'A4',zoom:1,viewMode:'2d',
+  allParsed:[],building:null,code:'',
+  drawMode:false,activeTool:'select',
+  drawModel:{},        // keyed by sheet ID → {title,xlim,ylim,elements:[]}
+  history:{},          // keyed by sheet ID → array of element snapshots
+  historyIdx:{},       // keyed by sheet ID → current index
+  layers:{walls:true,doors:true,windows:true,dims:true,text:true,site:true,stairs:true},
+  panning:false,panStart:{x:0,y:0},panOrigin:{x:0,y:0},
+};
+
+// ── DRAW ENGINE STATE ─────────────────────────────────
+const DRAW={
+  canvas:null,ctx:null,
+  xlim:[-10,90],ylim:[-10,55],scale:8,snap:1,
+  drawing:false,startPt:null,wallPts:[],previewPt:null,
+  pendingRect:null, // {x,y,w,h} waiting for room dialog
+  toWorld(cx,cy){
+    return{x:cx/this.scale+this.xlim[0], y:this.ylim[1]-cy/this.scale};
+  },
+  toCanvas(wx,wy){
+    return{x:(wx-this.xlim[0])*this.scale, y:(this.ylim[1]-wy)*this.scale};
+  },
+  snapPt(pt){
+    const s=this.snap||1;
+    return{x:Math.round(pt.x/s)*s, y:Math.round(pt.y/s)*s};
+  }
+};
+
+// ── MATPLOTLIB PARSER ─────────────────────────────────
+class MatplotlibParser{
+  parse(code){
+    this.code=code;
+    this.styles=this._parseStyles(code);
+    const blocks=this._findBlocks(code);
+    return blocks.map(b=>this._parseBlock(b)).filter(Boolean);
+  }
+  _parseStyles(code){
+    const styles={};
+    const re=/(\w+)\s*=\s*dict\(([^)]+)\)/g;let m;
+    while((m=re.exec(code))!==null){
+      const nm=m[1],body=m[2],s={};
+      const pairRe=/(\w+)\s*=\s*(?:'([^']*)'|"([^"]*)"|(#[0-9a-fA-F]+)|([\d.]+)|([\w]+))/g;let pm2;
+      while((pm2=pairRe.exec(body))!==null){
+        const k=pm2[1];
+        const v=pm2[2]!==undefined?pm2[2]:pm2[3]!==undefined?pm2[3]:pm2[4]!==undefined?pm2[4]:pm2[5]!==undefined?pm2[5]:pm2[6]||'';
+        s[k]=v;
+      }
+      styles[nm]=s;
+    }
+    return styles;
+  }
+  _findBlocks(code){
+    const lines=code.split('\n');
+    const blocks=[];
+    let cur=null,ax=null;
+    for(const line of lines){
+      const aa=line.match(/^(ax\d+)\s*=\s*axs\[[\d,\s]+\]/);
+      if(aa){if(cur&&cur.length)blocks.push({ax,lines:cur});ax=aa[1];cur=[];continue;}
+      const at=line.match(/^(ax\d+)\.set_title\(/);
+      if(at&&!blocks.length&&!cur){ax=at[1];cur=[line];continue;}
+      const sa=line.match(/^(ax1)\.(add_patch|text|plot|annotate|set_)/);
+      if(sa&&!ax&&!cur){ax='ax1';cur=[line];continue;}
+      if(cur!==null)cur.push(line);
+    }
+    if(cur&&cur.length)blocks.push({ax,lines:cur});
+    if(!blocks.length)blocks.push({ax:'ax1',lines});
+    return blocks;
+  }
+  _parseBlock(sp){
+    const{ax,lines}=sp;
+    const elements=[];
+    let xlim=[-10,90],ylim=[-10,55],title='SHEET';
+    for(const line of lines){
+      const tl=line.trim();
+      if(!tl||tl.startsWith('#'))continue;
+      const tm=tl.match(/set_title\('([^']+)'/);if(tm){title=tm[1];continue;}
+      const xlm=tl.match(/set_xlim\(([\d.-]+),\s*([\d.-]+)\)/);if(xlm){xlim=[+xlm[1],+xlm[2]];continue;}
+      const ylm=tl.match(/set_ylim\(([\d.-]+),\s*([\d.-]+)\)/);if(ylm){ylim=[+ylm[1],+ylm[2]];continue;}
+      // Rectangle
+      const rm=tl.match(/patches\.Rectangle\(\s*\(\s*([\d.-]+)\s*,\s*([\d.-]+)\s*\)\s*,\s*([\d.-]+)\s*,\s*([\d.-]+)(.*?)\)/);
+      if(rm){
+        const[,x,y,w,h,rest]=[...rm].map((v,i)=>i>=1&&i<=4?parseFloat(v):v);
+        const sty=this._resolveStyle(rest||'',tl);
+        const hm=tl.match(/hatch\s*=\s*'([^']+)'/);
+        elements.push({type:'rect',x,y,w,h,...sty,hatch:hm?hm[1]:null});
+        continue;
+      }
+      // plot
+      const pm=tl.match(/\.plot\(\s*\[([^\]]+)\]\s*,\s*\[([^\]]+)\]/);
+      if(pm){
+        const xv=pm[1].split(',').map(v=>parseFloat(v.trim()));
+        const yv=pm[2].split(',').map(v=>parseFloat(v.trim()));
+        let color='black',lw=1;
+        const cm=tl.match(/color\s*=\s*'([^']+)'/);if(cm)color=cm[1];
+        const ck=tl.match(/,\s*'([krgb])-?'/);if(!cm&&ck){color={k:'black',r:'red',g:'green',b:'blue'}[ck[1]]||'black';}
+        if(!cm&&!ck){const ck2=tl.match(/,\s*'(black|red|blue|green|darkgreen|grey|gray)'\s*[,)]/);if(ck2)color=ck2[1];}
+        const lm=tl.match(/linewidth\s*=\s*([\d.]+)/);if(lm)lw=+lm[1];
+        elements.push({type:'line',xvals:xv,yvals:yv,color,linewidth:lw});
+        continue;
+      }
+      // text
+      if(tl.includes('.text(')){
+        const txcoord=tl.match(/\.text\(\s*([\d.-]+)\s*,\s*([\d.-]+)\s*,\s*/);
+        if(txcoord){
+          const x=parseFloat(txcoord[1]),y=parseFloat(txcoord[2]);
+          let txt='';
+          const dq=tl.match(/\.text\([^,]+,[^,]+,\s*"((?:[^"\\]|\\[\s\S])*)"/);
+          const sq=tl.match(/\.text\([^,]+,[^,]+,\s*'((?:[^'\\]|\\[\s\S])*)'/);
+          if(dq)txt=dq[1].replace(/\\n/g,'\n').replace(/\\"/g,'"');
+          else if(sq)txt=sq[1].replace(/\\n/g,'\n').replace(/\\'/g,"'");
+          let ha='left',va='bottom',fs=10,color='black',weight='normal',rotation=0;
+          const hm=tl.match(/ha\s*=\s*'([^']+)'/);if(hm)ha=hm[1];
+          const vm=tl.match(/va\s*=\s*'([^']+)'/);if(vm)va=vm[1];
+          const fm=tl.match(/fontsize\s*=\s*([\d.]+)/);if(fm)fs=+fm[1];
+          const cm=tl.match(/color\s*=\s*'([^']+)'/);if(cm)color=cm[1];
+          const wm=tl.match(/(?:weight|fontweight)\s*=\s*'([^']+)'/);if(wm)weight=wm[1];
+          const rm2=tl.match(/rotation\s*=\s*(\d+)/);if(rm2)rotation=+rm2[1];
+          if(!isNaN(x)&&!isNaN(y))elements.push({type:'text',x,y,text:txt,ha,va,fs,color,weight,rotation});
+          continue;
+        }
+      }
+      // annotate
+      const am=tl.match(/\.annotate\(\s*'([^']*)'\s*,\s*xy\s*=\s*\(\s*([\d.-]+)\s*,\s*([\d.-]+)\s*\)\s*,\s*xytext\s*=\s*\(\s*([\d.-]+)\s*,\s*([\d.-]+)\s*\)/);
+      if(am){
+        const[,label,ex,ey,sx,sy]=[am[1],+am[2],+am[3],+am[4],+am[5]];
+        const cm=tl.match(/color\s*=\s*'([^']+)'/);
+        const as=tl.match(/arrowstyle\s*=\s*'([^']+)'/);
+        const lm=tl.match(/lw\s*=\s*([\d.]+)/);
+        const color=cm?cm[1]:'black';
+        const arrowstyle=as?as[1]:'->';
+        const lw=lm?+lm[1]:1.5;
+        if(label==='N'&&!isNaN(sx)&&!isNaN(sy))elements.push({type:'compass',xy:{x:ex,y:ey},xt:{x:sx,y:sy}});
+        else if(arrowstyle.includes('<->')&&!isNaN(sx)&&!isNaN(ex))elements.push({type:'dimline',x1:sx,y1:sy,x2:ex,y2:ey,color,lw});
+        else if(!isNaN(sx)&&!isNaN(sy)&&!isNaN(ex)&&!isNaN(ey))elements.push({type:'arrow',label,from:{x:sx,y:sy},to:{x:ex,y:ey},color,arrowstyle});
+        continue;
+      }
+    }
+    return{title,xlim,ylim,elements};
+  }
+  _resolveStyle(rest,fullLine){
+    let fill='white',stroke='black',lw=1;
+    const sm=rest.match(/\*\*(\w+)/);
+    if(sm){const s=this.styles[sm[1]]||{};fill=s.facecolor||fill;stroke=s.edgecolor||stroke;lw=parseFloat(s.linewidth)||lw;}
+    const fc=fullLine.match(/facecolor\s*=\s*'([^']+)'/);if(fc)fill=fc[1];
+    const ec=fullLine.match(/edgecolor\s*=\s*'([^']+)'/);if(ec)stroke=ec[1];
+    const lm=fullLine.match(/linewidth\s*=\s*([\d.]+)/);if(lm)lw=+lm[1];
+    return{fill,stroke,linewidth:lw};
+  }
+}
+
+// ── PROFESSIONAL SVG RENDERER ─────────────────────────
+class ArchSVGRenderer{
+  constructor(sheet,opts={}){
+    this.sheet=sheet;
+    this.opts={showGrid:true,showDims:true,showLabels:true,showDoors:true,showWins:true,showHatch:true,
+      layers:{walls:true,doors:true,windows:true,dims:true,text:true,site:true,stairs:true},...opts};
+    const xl=sheet.xlim||[-10,90],yl=sheet.ylim||[-10,55];
+    this.xmin=xl[0];this.xmax=xl[1];this.ymin=yl[0];this.ymax=yl[1];
+    this._rooms=[];
+  }
+  render(zoom=1){
+    const sc=8*zoom;
+    const{xmin,xmax,ymin,ymax}=this;
+    const W=(xmax-xmin)*sc,H=(ymax-ymin)*sc;
+    const tx=mx=>(mx-xmin)*sc;
+    const ty=my=>(ymax-my)*sc;
+    const tw=w=>w*sc;
+    const th=h=>h*sc;
+    this._rooms=[];
+    const fills=[],lines=[],syms=[],texts=[],dims=[];
+    const scaleRatio=Math.round(96/zoom);
+    let svg=`<defs>
+      <marker id="da" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#27c93f"/></marker>
+      <marker id="db" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto-start-reverse"><path d="M7,1 L0,4 L7,7 Z" fill="#27c93f"/></marker>
+      <marker id="dk" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#333"/></marker>
+      <pattern id="h45" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#888" stroke-width="0.8"/></pattern>
+      <pattern id="hdot" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.7" fill="#777"/></pattern>
+      <pattern id="hgrn" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#4a8a4a" stroke-width="0.8"/></pattern>
+      <pattern id="hconc" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#888"/><circle cx="4" cy="4" r=".6" fill="#888"/><line x1="0" y1="3" x2="6" y2="3" stroke="#aaa" stroke-width=".4"/></pattern>
+      <filter id="shadow"><feDropShadow dx="2" dy="2" stdDeviation="1.5" flood-color="rgba(0,0,0,0.15)"/></filter>
+    </defs>`;
+    // Paper
+    svg+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#e8e4dc"/>`;
+    svg+=`<rect x="14" y="14" width="${W-28}" height="${H-28}" fill="#faf8f4"/>`;
+    svg+=`<rect x="18" y="18" width="${W-36}" height="${H-36}" fill="#f9f7f2"/>`;
+    // Grid
+    if(this.opts.showGrid){
+      let g='';
+      for(let gx=Math.ceil(xmin/5)*5;gx<=xmax;gx+=5){const sx=tx(gx);g+=`<line x1="${sx}" y1="0" x2="${sx}" y2="${H}" stroke="${gx%10===0?'#d0ccc4':'#e8e4de'}" stroke-width="${gx%10===0?.5:.3}"/>`;}
+      for(let gy=Math.ceil(ymin/5)*5;gy<=ymax;gy+=5){const sy=ty(gy);g+=`<line x1="0" y1="${sy}" x2="${W}" y2="${sy}" stroke="${gy%10===0?'#d0ccc4':'#e8e4de'}" stroke-width="${gy%10===0?.5:.3}"/>`;}
+      svg+=`<g opacity=".8">${g}</g>`;
+    }
+    const L=this.opts.layers||{};
+    for(const e of(this.sheet.elements||[])){
+      if(!e)continue;
+      if(e.type==='rect'){fills.push(this._rect(e,tx,ty,tw,th,sc));}
+      else if(e.type==='line'){
+        const{xvals,yvals,color,linewidth}=e;
+        if(!xvals||!yvals||xvals.length<2)continue;
+        if(xvals.length>2){
+          const pts=xvals.map((x,i)=>`${tx(+x||0)},${ty(+(yvals[i])||0)}`).join(' ');
+          const lw=Math.max((linewidth||1)*sc*.09,1);
+          lines.push(`<polyline points="${pts}" fill="none" stroke="${this._col(color)}" stroke-width="${lw}" stroke-linejoin="miter"/>`);
+        }else{
+          const[x1,y1,x2,y2]=[xvals[0],yvals[0],xvals[1],yvals[1]];
+          if([x1,y1,x2,y2].some(v=>isNaN(v)))continue;
+          const isH=Math.abs(y1-y2)<.01,isV=Math.abs(x1-x2)<.01;
+          const isDoor=color==='red'||color==='#cc2222';
+          const isWin=color==='blue'||color==='#2255cc'||color==='#1a5dc4';
+          if(isDoor&&this.opts.showDoors&&L.doors!==false){
+            syms.push(...this._door(x1,y1,x2,y2,tx,ty,sc,isH,isV));
+          }else if(isWin&&this.opts.showWins&&L.windows!==false){
+            syms.push(...this._win(x1,y1,x2,y2,tx,ty,sc,isH,isV));
+          }else if(L.walls!==false){
+            const col=this._col(color);
+            const lw=Math.max((linewidth||1)*sc*.09,.8);
+            lines.push(`<line x1="${tx(x1)}" y1="${ty(y1)}" x2="${tx(x2)}" y2="${ty(y2)}" stroke="${col}" stroke-width="${lw}" stroke-linecap="square"/>`);
+          }
+        }
+      }else if(e.type==='text'){
+        if(this.opts.showLabels&&L.text!==false)texts.push(this._text(e,tx,ty,sc));
+      }else if(e.type==='dimline'){
+        if(this.opts.showDims&&L.dims!==false)dims.push(this._dim(e,tx,ty,sc));
+      }else if(e.type==='compass'){syms.push(this._compass(e,tx,ty,sc));}
+      else if(e.type==='arrow'){syms.push(this._arrow(e,tx,ty,sc));}
+    }
+    svg+=[...fills,...lines,...syms,...dims,...texts].join('');
+    svg+=this._titleBlock(W,H,zoom,scaleRatio);
+    svg+=this._scalebar(W,H,sc);
+    svg+=`<rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="#222" stroke-width="2.5"/>`;
+    svg+=`<rect x="14" y="14" width="${W-28}" height="${H-28}" fill="none" stroke="#666" stroke-width=".5"/>`;
+    const cm=12;
+    for(const[cx2,cy2]of[[0,0],[W,0],[0,H],[W,H]]){
+      const ox=cx2===0?1:-1,oy=cy2===0?1:-1;
+      svg+=`<line x1="${cx2+ox*cm*.3}" y1="${cy2}" x2="${cx2+ox*cm}" y2="${cy2}" stroke="#333" stroke-width=".8"/>`;
+      svg+=`<line x1="${cx2}" y1="${cy2+oy*cm*.3}" x2="${cx2}" y2="${cy2+oy*cm}" stroke="#333" stroke-width=".8"/>`;
+    }
+    return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="'Rajdhani',Arial,sans-serif">${svg}</svg>`;
+  }
+  _col(c){
+    const m={black:'#1a1a1a',white:'#ffffff',red:'#dd2222',blue:'#2255cc',green:'#226622',
+      darkgreen:'#145214',grey:'#aaa',gray:'#aaa',k:'#1a1a1a',r:'#dd2222',g:'#226622',b:'#2255cc'};
+    return m[c]||c;
+  }
+  _rect(e,tx,ty,tw,th,sc){
+    const x=e.x??0,y=e.y??0,w=e.w??0,h=e.h??0;
+    const fill=e.fill||'white',stroke=e.stroke||'black',linewidth=e.linewidth||1,hatch=e.hatch||null;
+    if(w<=0||h<=0)return'';
+    const sx=tx(x),sy=ty(y+h),sw=tw(w),sh=th(h);
+    const isOuterWall=fill==='white'&&linewidth>=2&&w>30&&h>15;
+    let lw=isOuterWall?Math.max((linewidth||1)*sc*.12,3):Math.max((linewidth||1)*sc*.09,.4);
+    const fc=this._col(fill),ec=this._col(stroke);
+    if(w>4&&h>4&&fill!=='white'&&fill!=='#ffffff'&&fill!=='#f8f5f0')
+      this._rooms.push({x,y,w,h,fill,name:''});
+    let out='';
+    if(isOuterWall)out+=`<rect x="${sx+2}" y="${sy+2}" width="${sw}" height="${sh}" fill="rgba(0,0,0,0.08)" rx="1"/>`;
+    out+=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${fc}" stroke="${ec}" stroke-width="${lw}" stroke-linejoin="miter"/>`;
+    if(hatch&&this.opts.showHatch){
+      let hid='h45';
+      if(hatch.includes('.')){hid='hdot';}
+      else if(hatch.includes('/')&&(fill.includes('c8e')||fill.includes('a5d'))){hid='hgrn';}
+      out+=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="url(#${hid})" opacity=".85" stroke="none"/>`;
+      out+=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="none" stroke="${ec}" stroke-width="${lw}" stroke-linejoin="miter"/>`;
+      // Stair treads
+      if(hatch.includes('/')&&(fill.includes('bdb')||fill==='#bdbdbd')){
+        const steps=Math.max(5,Math.round(sh/(sc*.9)));
+        for(let i=1;i<steps;i++){const ly=sy+sh*i/steps;out+=`<line x1="${sx+1}" y1="${ly}" x2="${sx+sw-1}" y2="${ly}" stroke="#666" stroke-width=".8"/>`;}
+        const ay=sy+sh*.5,ax2=sx+sw/2;
+        out+=`<line x1="${ax2}" y1="${ay-sc*.8}" x2="${ax2}" y2="${ay+sc*.8}" stroke="#333" stroke-width="1.4" marker-end="url(#dk)"/>`;
+      }
+    }
+    return out;
+  }
+  _door(x1,y1,x2,y2,tx,ty,sc,isH,isV){
+    const out=[];
+    const sx1=tx(x1),sy1=ty(y1),sx2=tx(x2),sy2=ty(y2);
+    const col='#cc2222',lw=1.8;
+    if(isH){
+      const R=Math.abs(sx2-sx1),hx=Math.min(sx1,sx2),hy=sy1;
+      out.push(`<rect x="${hx-1}" y="${hy-7}" width="${R+2}" height="14" fill="#f8f5f0" stroke="none"/>`);
+      out.push(`<line x1="${hx}" y1="${hy-6}" x2="${hx}" y2="${hy+6}" stroke="${col}" stroke-width="${lw}"/>`);
+      out.push(`<line x1="${hx+R}" y1="${hy-6}" x2="${hx+R}" y2="${hy+6}" stroke="${col}" stroke-width="${lw}"/>`);
+      out.push(`<line x1="${hx}" y1="${hy}" x2="${hx}" y2="${hy+R}" stroke="${col}" stroke-width="${lw}"/>`);
+      out.push(`<path d="M ${hx} ${hy+R} A ${R} ${R} 0 0 0 ${hx+R} ${hy}" fill="none" stroke="${col}" stroke-width=".9" stroke-dasharray="5,3"/>`);
+    }else if(isV){
+      const R=Math.abs(sy2-sy1),hx=sx1,hy=Math.min(sy1,sy2);
+      out.push(`<rect x="${hx-7}" y="${hy-1}" width="14" height="${R+2}" fill="#f8f5f0" stroke="none"/>`);
+      out.push(`<line x1="${hx-6}" y1="${hy}" x2="${hx+6}" y2="${hy}" stroke="${col}" stroke-width="${lw}"/>`);
+      out.push(`<line x1="${hx-6}" y1="${hy+R}" x2="${hx+6}" y2="${hy+R}" stroke="${col}" stroke-width="${lw}"/>`);
+      out.push(`<line x1="${hx}" y1="${hy}" x2="${hx+R}" y2="${hy}" stroke="${col}" stroke-width="${lw}"/>`);
+      out.push(`<path d="M ${hx+R} ${hy} A ${R} ${R} 0 0 1 ${hx} ${hy+R}" fill="none" stroke="${col}" stroke-width=".9" stroke-dasharray="5,3"/>`);
+    }
+    return out;
+  }
+  _win(x1,y1,x2,y2,tx,ty,sc,isH,isV){
+    const out=[];
+    const sx1=tx(x1),sy1=ty(y1),sx2=tx(x2),sy2=ty(y2);
+    const col='#1a5dc4',wt=Math.max(5,sc*.45);
+    if(isH){
+      const minX=Math.min(sx1,sx2),maxX=Math.max(sx1,sx2),wy=sy1;
+      out.push(`<rect x="${minX}" y="${wy-wt/2-1}" width="${maxX-minX}" height="${wt+2}" fill="#f8f5f0" stroke="none"/>`);
+      out.push(`<line x1="${minX}" y1="${wy-wt/2}" x2="${maxX}" y2="${wy-wt/2}" stroke="${col}" stroke-width="1.6"/>`);
+      out.push(`<line x1="${minX}" y1="${wy}" x2="${maxX}" y2="${wy}" stroke="${col}" stroke-width=".8"/>`);
+      out.push(`<line x1="${minX}" y1="${wy+wt/2}" x2="${maxX}" y2="${wy+wt/2}" stroke="${col}" stroke-width="1.6"/>`);
+      out.push(`<line x1="${minX}" y1="${wy-wt/2}" x2="${minX}" y2="${wy+wt/2}" stroke="${col}" stroke-width="1.6"/>`);
+      out.push(`<line x1="${maxX}" y1="${wy-wt/2}" x2="${maxX}" y2="${wy+wt/2}" stroke="${col}" stroke-width="1.6"/>`);
+    }else if(isV){
+      const minY=Math.min(sy1,sy2),maxY=Math.max(sy1,sy2),wx=sx1;
+      out.push(`<rect x="${wx-wt/2-1}" y="${minY}" width="${wt+2}" height="${maxY-minY}" fill="#f8f5f0" stroke="none"/>`);
+      out.push(`<line x1="${wx-wt/2}" y1="${minY}" x2="${wx-wt/2}" y2="${maxY}" stroke="${col}" stroke-width="1.6"/>`);
+      out.push(`<line x1="${wx}" y1="${minY}" x2="${wx}" y2="${maxY}" stroke="${col}" stroke-width=".8"/>`);
+      out.push(`<line x1="${wx+wt/2}" y1="${minY}" x2="${wx+wt/2}" y2="${maxY}" stroke="${col}" stroke-width="1.6"/>`);
+      out.push(`<line x1="${wx-wt/2}" y1="${minY}" x2="${wx+wt/2}" y2="${minY}" stroke="${col}" stroke-width="1.6"/>`);
+      out.push(`<line x1="${wx-wt/2}" y1="${maxY}" x2="${wx+wt/2}" y2="${maxY}" stroke="${col}" stroke-width="1.6"/>`);
+    }
+    return out;
+  }
+  _text(e,tx,ty,sc){
+    const{x,y,ha,va,fs,color,weight,rotation}=e;
+    const text=e.text==null?'':String(e.text);
+    if(!text.trim())return'';
+    const xn=parseFloat(x),yn=parseFloat(y);
+    if(isNaN(xn)||isNaN(yn))return'';
+    const sx=tx(xn),sy=ty(yn);
+    const anchor=ha==='center'?'middle':ha==='right'?'end':'start';
+    const base=va==='center'?'central':va==='top'?'hanging':'auto';
+    const size=Math.max((fs||10)*sc*.1,7);
+    const fw=weight==='bold'||weight==='700'?'700':'500';
+    const fc=this._col(color||'black');
+    const ls=text.split('\n');
+    if(ls.length===1){
+      const rot=rotation?`rotate(${-rotation},${sx},${sy})`:'';
+      return`<text x="${sx}" y="${sy}" text-anchor="${anchor}" dominant-baseline="${base}" fill="${fc}" font-size="${size}" font-weight="${fw}" transform="${rot}">${this._esc(text)}</text>`;
+    }
+    const lh=size*1.3;
+    let out=`<text text-anchor="${anchor}" fill="${fc}" font-size="${size}" font-weight="${fw}">`;
+    for(let i=0;i<ls.length;i++){
+      const dy=va==='center'?(i-(ls.length-1)/2)*lh:i*lh;
+      out+=`<tspan x="${sx}" y="${sy+dy}">${this._esc(ls[i])}</tspan>`;
+    }
+    return out+'</text>';
+  }
+  _esc(t){return(t==null?'':String(t)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  _dim(e,tx,ty,sc){
+    const{x1,y1,x2,y2,lw}=e;
+    const sx1=tx(x1),sy1=ty(y1),sx2=tx(x2),sy2=ty(y2);
+    const sw=Math.max((lw||1)*sc*.08,.8);
+    const col='#1a7a2a';
+    const isHoriz=Math.abs(sy1-sy2)<2,isVert=Math.abs(sx1-sx2)<2;
+    let out=`<line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="${col}" stroke-width="${sw}" marker-start="url(#db)" marker-end="url(#da)"/>`;
+    const tk=4;
+    if(isHoriz){out+=`<line x1="${sx1}" y1="${sy1-tk}" x2="${sx1}" y2="${sy1+tk}" stroke="${col}" stroke-width="${sw*.8}"/>`;out+=`<line x1="${sx2}" y1="${sy2-tk}" x2="${sx2}" y2="${sy2+tk}" stroke="${col}" stroke-width="${sw*.8}"/>`;}
+    else if(isVert){out+=`<line x1="${sx1-tk}" y1="${sy1}" x2="${sx1+tk}" y2="${sy1}" stroke="${col}" stroke-width="${sw*.8}"/>`;out+=`<line x1="${sx2-tk}" y1="${sy2}" x2="${sx2+tk}" y2="${sy2}" stroke="${col}" stroke-width="${sw*.8}"/>`;}
+    return out;
+  }
+  _compass(e,tx,ty,sc){
+    const{xt}=e;if(!xt)return'';
+    const cx=tx(xt.x||0),cy=ty(xt.y||0),r=sc*1.6;
+    return`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="white" stroke="#333" stroke-width="1" opacity=".9"/>
+      <polygon points="${cx},${cy-r} ${cx-r*.35},${cy+r*.6} ${cx},${cy+r*.2} ${cx+r*.35},${cy+r*.6}" fill="#1a1a1a"/>
+      <text x="${cx}" y="${cy-r-5}" text-anchor="middle" font-size="${Math.max(r*.85,9)}" font-weight="700" fill="#1a1a1a">N</text></g>`;
+  }
+  _arrow(e,tx,ty,sc){
+    const{from,to,color}=e;if(!from||!to)return'';
+    return`<line x1="${tx(from.x)}" y1="${ty(from.y)}" x2="${tx(to.x)}" y2="${ty(to.y)}" stroke="${this._col(color)}" stroke-width="1.5" marker-end="url(#dk)"/>`;
+  }
+  _scalebar(W,H,sc){
+    const barFt=20,barPx=barFt*sc;
+    const bx=20,by=H-72;
+    return`<g font-family="'Rajdhani',Arial,sans-serif">
+      <rect x="${bx}" y="${by}" width="${barPx}" height="6" fill="none" stroke="#333" stroke-width=".8"/>
+      <rect x="${bx}" y="${by}" width="${barPx/4}" height="6" fill="#333"/>
+      <rect x="${bx+barPx/2}" y="${by}" width="${barPx/4}" height="6" fill="#333"/>
+      <text x="${bx}" y="${by+16}" font-size="8" fill="#555">0</text>
+      <text x="${bx+barPx/2}" y="${by+16}" font-size="8" fill="#555" text-anchor="middle">10'</text>
+      <text x="${bx+barPx}" y="${by+16}" font-size="8" fill="#555" text-anchor="end">20'</text>
+      <text x="${bx}" y="${by-4}" font-size="7.5" fill="#888">SCALE BAR (FEET)</text>
+    </g>`;
+  }
+  _titleBlock(W,H,zoom,scaleRatio){
+    const bh=54,bw=Math.min(W-16,480);
+    const bx=W-bw-8,by=H-bh-5;
+    const now=new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'2-digit'});
+    const sid=this.sheet.title.match(/A\d+/)?.[0]||'A0';
+    const titleText=this.sheet.title.replace(/^SHEET \w+:\s*/,'');
+    const c3=bx+bw*.56,c4=bx+bw*.78;
+    const lw='.5',stroke='#555';
+    return`<g font-family="'Rajdhani',Arial,sans-serif">
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="white" stroke="${stroke}" stroke-width="1"/>
+      <line x1="${bx}" y1="${by+22}" x2="${bx+bw}" y2="${by+22}" stroke="${stroke}" stroke-width="${lw}"/>
+      <line x1="${c3}" y1="${by}" x2="${c3}" y2="${by+bh}" stroke="${stroke}" stroke-width="${lw}"/>
+      <line x1="${c4}" y1="${by+22}" x2="${c4}" y2="${by+bh}" stroke="${stroke}" stroke-width="${lw}"/>
+      <rect x="${bx+4}" y="${by+4}" width="14" height="14" fill="#d29922" rx="2"/>
+      <text x="${bx+11}" y="${by+14}" text-anchor="middle" font-size="10" font-weight="900" fill="#0d1117">A</text>
+      <text x="${bx+24}" y="${by+16}" font-size="12" font-weight="700" fill="#1a1a1a" letter-spacing=".5">${this._esc(titleText)}</text>
+      <text x="${bx+8}" y="${by+34}" font-size="8.5" font-weight="600" fill="#333">PROJECT</text>
+      <text x="${bx+8}" y="${by+44}" font-size="8" fill="#555">ARCHITECT MINDS CLOUD STUDIO</text>
+      <text x="${bx+8}" y="${by+52}" font-size="7.5" fill="#888">AI-ASSISTED ARCHITECTURAL DESIGN</text>
+      <text x="${c3+6}" y="${by+34}" font-size="8.5" font-weight="600" fill="#333">DRAWN BY</text>
+      <text x="${c3+6}" y="${by+44}" font-size="8" fill="#555">AI SYSTEM</text>
+      <text x="${c3+6}" y="${by+52}" font-size="7.5" fill="#888">DATE: ${now}</text>
+      <text x="${c4+6}" y="${by+34}" font-size="8.5" font-weight="600" fill="#333">SHEET / SCALE</text>
+      <text x="${c4+6}" y="${by+44}" font-size="9" font-weight="700" fill="#d29922">${sid}</text>
+      <text x="${c4+6}" y="${by+52}" font-size="8" fill="#555">1:${scaleRatio} | FEET</text>
+    </g>`;
+  }
+  getRooms(){return this._rooms;}
+}
+
+// ── APL PARSER ────────────────────────────────────────
+class APLParser{
+  parse(code){
+    const toks=this._lex(code);let p=0;
+    const prog={units:'ft',params:{},building:null,spaces:[],stairs:[]};
+    const end=()=>toks[p]?.t==='EOF';
+    const peek=()=>toks[p]||{t:'EOF'};
+    const adv=()=>{if(!end())p++;return toks[p-1];};
+    const eat=t=>{if(peek().t===t)return adv();return null;};
+    while(!end()){
+      const t=peek();
+      if(t.t==='KW'){
+        switch(t.v){
+          case 'units':adv();eat('CO');prog.units=adv().v||'ft';break;
+          case 'param':{adv();const n=adv().v;eat('CO');prog.params[n]=+adv().v;break;}
+          case 'Building':prog.building=this._pB(adv,eat,end,peek,prog.params);break;
+          case 'Space':prog.spaces.push(this._pS(adv,eat,end,peek));break;
+          case 'Stair':prog.stairs.push(this._pSt(adv,eat,end,peek));break;
+          default:adv();
+        }
+      }else adv();
+    }
+    return this._toSheets(prog);
+  }
+  _lex(code){
+    const KW=new Set(['Building','Space','Door','Window','Stair','Constraint','param','units']);
+    const toks=[];
+    for(const line of code.split('\n')){
+      let i=0;
+      while(i<line.length){
+        const c=line[i];
+        if(/\s/.test(c)){i++;continue;}
+        if(c==='/'&&line[i+1]==='/')break;
+        if('{}'.indexOf(c)!==-1){toks.push({t:c==='{'?'LB':'RB',v:c});i++;continue;}
+        if('[]'.indexOf(c)!==-1){toks.push({t:c==='['?'LS':'RS',v:c});i++;continue;}
+        if(c===':'){toks.push({t:'CO',v:':'});i++;continue;}
+        if(c===','){toks.push({t:'CM',v:','});i++;continue;}
+        if(/[0-9]/.test(c)||(c==='-'&&/[0-9]/.test(line[i+1]||''))){
+          let n=c==='-'?'-':'';if(c==='-')i++;
+          while(i<line.length&&/[0-9.]/.test(line[i]))n+=line[i++];
+          toks.push({t:'N',v:parseFloat(n)});
+          if(i<line.length&&(line[i]==='x'||line[i]==='X')&&/[0-9]/.test(line[i+1]||'')){toks.push({t:'X',v:'x'});i++;}
+          continue;
+        }
+        if(/[a-zA-Z_]/.test(c)){
+          let id='';while(i<line.length&&/[a-zA-Z0-9_\-]/.test(line[i]))id+=line[i++];
+          if(KW.has(id))toks.push({t:'KW',v:id});
+          else if(id==='x'||id==='X')toks.push({t:'X',v:'x'});
+          else toks.push({t:'I',v:id});
+          continue;
+        }
+        i++;
+      }
+    }
+    toks.push({t:'EOF',v:''});return toks;
+  }
+  _pB(adv,eat,end,peek,params){
+    adv();const nm=adv().v;eat('LB');
+    const b={name:nm,width:80,depth:40,floors:2,floorHeight:10,wallThickness:.67};
+    while(!end()&&peek().t!=='RB'){
+      const k=adv().v;eat('CO');let v=adv().v;
+      if(typeof v==='string'&&params[v]!=null)v=params[v];
+      switch(k){case 'width':b.width=+v;break;case 'depth':b.depth=+v;break;case 'floors':b.floors=+v;break;case 'floorHeight':b.floorHeight=+v;break;case 'wallThickness':b.wallThickness=+v;break;}
+    }
+    eat('RB');return b;
+  }
+  _pS(adv,eat,end,peek){
+    adv();const nm=adv().v;eat('LB');
+    const s={name:nm,type:'room',width:14,length:16,floor:0,position:'auto'};
+    while(!end()&&peek().t!=='RB'){
+      const k=adv().v;eat('CO');
+      switch(k){
+        case 'type':s.type=adv().v;break;
+        case 'size':s.width=+adv().v;eat('X');s.length=+adv().v;break;
+        case 'width':s.width=+adv().v;break;
+        case 'length':s.length=+adv().v;break;
+        case 'floor':s.floor=+adv().v;break;
+        case 'position':{let pos=adv().v;if(peek().t==='I')pos+='-'+adv().v;s.position=pos;break;}
+        default:if(!['RB','CO','KW'].includes(peek().t))adv();
+      }
+    }
+    eat('RB');return s;
+  }
+  _pSt(adv,eat,end,peek){
+    adv();const nm=adv().v;eat('LB');
+    const s={name:nm,width:4,length:10,floors:[0,1],position:'center'};
+    while(!end()&&peek().t!=='RB'){
+      const k=adv().v;eat('CO');
+      switch(k){
+        case 'width':s.width=+adv().v;break;
+        case 'length':s.length=+adv().v;break;
+        case 'position':{let pos=adv().v;if(peek().t==='I')pos+='-'+adv().v;s.position=pos;break;}
+        case 'floors':eat('LS');s.floors=[];while(!end()&&peek().t!=='RS'){s.floors.push(+adv().v);eat('CM');}eat('RS');break;
+        default:if(!['RB','CO','KW'].includes(peek().t))adv();
+      }
+    }
+    eat('RB');return s;
+  }
+  _toSheets(prog){
+    if(!prog.building)return[];
+    const b=prog.building,sheets=[];
+    for(let f=0;f<b.floors;f++){
+      const sid=f===0?'A4':`A${4+f}`;
+      const ttl=f===0?'SHEET A4: GROUND FLOOR PLAN':`SHEET A${4+f}: FLOOR ${f} PLAN`;
+      const elems=this._layoutFloor(b,prog.spaces.filter(s=>s.floor===f),prog.stairs.filter(s=>s.floors.includes(f)),f);
+      sheets.push({id:sid,title:ttl,xlim:[-10,b.width+12],ylim:[-10,b.depth+18],elements:elems,building:b,floor:f});
+    }
+    return sheets;
+  }
+  _layoutFloor(b,spaces,stairs,floor){
+    const elems=[];const wt=b.wallThickness||.67;
+    elems.push({type:'rect',x:0,y:0,w:b.width,h:b.depth,fill:'white',stroke:'black',linewidth:2.5,hatch:null});
+    const iw=b.width-wt*2,id2=b.depth-wt*2;
+    const all=[...spaces.map(s=>({...s,spaceType:s.type})),...stairs.map(s=>({...s,spaceType:'stairs',length:s.length||10}))];
+    if(!all.length){this._addDims(elems,b.width,b.depth);return elems;}
+    const zones={rear:[],center:[],front:[]};
+    for(const s of all){const pos=s.position||'auto';if(pos.includes('rear'))zones.rear.push(s);else if(pos.includes('front'))zones.front.push(s);else zones.center.push(s);}
+    const used=new Set([...zones.rear,...zones.center,...zones.front].map(s=>s.name));
+    for(const s of all)if(!used.has(s.name))zones.center.push(s);
+    const zh={rear:zones.rear.length?Math.max(...zones.rear.map(s=>+(s.length||10))):0,center:zones.center.length?Math.max(...zones.center.map(s=>+(s.length||10))):0,front:zones.front.length?Math.max(...zones.front.map(s=>+(s.length||10))):0};
+    const totalH=zh.rear+zh.center+zh.front||id2;const hs=id2/totalH;
+    let cy=wt;
+    for(const zone of['rear','center','front']){
+      const row=zones[zone];if(!row.length)continue;
+      const rh=zh[zone]*hs;
+      const tw2=row.reduce((s,r)=>s+(+r.width||10),0);const ws=iw/(tw2||1);
+      let cx=wt;
+      for(const sp of row){
+        const rw=(+sp.width||10)*ws,rl=rh;
+        const fill=ROOM_COLORS[sp.spaceType||sp.type]||ROOM_COLORS.default;
+        const isStair=sp.spaceType==='stairs'||sp.type==='stairs';
+        elems.push({type:'rect',x:cx,y:cy,w:rw,h:rl,fill,stroke:'#404040',linewidth:.8,hatch:isStair?'///':null});
+        const dispName=sp.name.replace(/([A-Z][a-z])/g,' $1').trim().toUpperCase();
+        elems.push({type:'text',x:cx+rw/2,y:cy+rl/2,text:`${dispName}\n${Math.round(sp.width||rw/8)}' x ${Math.round(sp.length||rl/8)}'`,ha:'center',va:'center',fs:10,color:'#222',weight:'600'});
+        if(!isStair){const dw=Math.min(3.5,rw*.35),dx=cx+rw*.2;elems.push({type:'line',xvals:[dx,dx+dw],yvals:[cy+rl,cy+rl],color:'red',linewidth:3});}
+        if(!['bathroom','garage','stairs'].includes(sp.spaceType||sp.type)){const ww=Math.min(rw*.5,6);elems.push({type:'line',xvals:[cx+rw*.25,cx+rw*.25+ww],yvals:[cy,cy],color:'blue',linewidth:2.5});}
+        if(isStair){const steps=7,sd=rl/steps;for(let i=1;i<steps;i++)elems.push({type:'line',xvals:[cx,cx+rw],yvals:[cy+sd*i,cy+sd*i],color:'grey',linewidth:.5});}
+        cx+=rw;
+      }
+      cy+=rh;
+    }
+    this._addDims(elems,b.width,b.depth);
+    return elems;
+  }
+  _addDims(e,w,h){
+    e.push({type:'dimline',x1:0,y1:-3,x2:w,y2:-3,color:'green',lw:1.5});
+    e.push({type:'text',x:w/2,y:-5,text:`${w}'-0"`,ha:'center',va:'center',fs:10,color:'green',weight:'600'});
+    e.push({type:'dimline',x1:-3,y1:0,x2:-3,y2:h,color:'green',lw:1.5});
+    e.push({type:'text',x:-6,y:h/2,text:`${h}'-0"`,ha:'center',va:'center',fs:10,color:'green',weight:'600',rotation:90});
+  }
+}
+
+// ── LOCAL BUILDING GENERATOR (no API needed) ──────────
+class LocalBuildingGenerator{
+  generate(desc){
+    const p=desc.toLowerCase();
+    const floors=this._floors(p);
+    const beds=this._num(p,/(\d+)\s*bed(?:room)?/)||3;
+    const baths=this._num(p,/(\d+)\s*bath(?:room)?/)||2;
+    const wMatch=p.match(/(\d{2,3})\s*(?:x|by)\s*(\d{2,3})\s*(?:ft|')?/);
+    const W=wMatch?+wMatch[1]:(floors>1?80:60);
+    const D=wMatch?+wMatch[2]:(floors>1?45:40);
+    const isComm=/commercial|office.?build|corporate/.test(p);
+    const isBung=floors===1||/bungalow/.test(p);
+    if(isComm)return this._commercial(W,D,floors);
+    if(isBung)return this._bungalow(W,D,beds,baths);
+    return this._residential(W,D,floors,beds,baths,{
+      hasGarage:/garage|parking/.test(p),
+      hasPool:/pool/.test(p),
+      hasOffice:/office|study|den/.test(p),
+      isVilla:/villa|luxury|mansion/.test(p),
+    });
+  }
+  _floors(p){
+    if(/single.?stor|bungalow|one.?stor|1.?stor/.test(p))return 1;
+    if(/three.?stor|3.?stor/.test(p))return 3;
+    return 2;
+  }
+  _num(p,re){const m=p.match(re);return m?parseInt(m[1]):null;}
+  _bungalow(W,D,beds,baths){
+    return this._code([{id:'A4',title:'SHEET A4: GROUND FLOOR PLAN',xlim:[-12,W+12],ylim:[-12,D+12],
+      W,D,rooms:[
+        {x:.5,y:Math.round(D*.45),w:Math.round(W*.42),h:Math.round(D*.54)-.5,name:'LIVING / DINING',fill:"'#fef9e7'"},
+        {x:Math.round(W*.44),y:Math.round(D*.55),w:Math.round(W*.3),h:Math.round(D*.44)-.5,name:'KITCHEN',fill:"'#fef5e7'"},
+        ...Array.from({length:beds},(_, i)=>({x:.5+i*(Math.round(W/beds)),y:.5,w:Math.round(W/beds)-.5,h:Math.round(D*.42),name:i===0?'MASTER BED':`BEDROOM ${i+1}`,fill:i===0?"'#eef0ff'":"'#ebf5fb'"})),
+        {x:W-Math.round(W*.22)-.5,y:.5,w:Math.round(W*.22),h:Math.round(D*.28),name:'BATHROOM',fill:"'#f9f0ff'"},
+      ]
+    }]);
+  }
+  _residential(W,D,floors,beds,baths,opts){
+    const sheets=[];
+    const gf=this._groundFloor(W,D,Math.ceil(beds/2),baths,opts);
+    sheets.push({id:'A4',title:'SHEET A4: GROUND FLOOR PLAN',xlim:[-12,W+12],ylim:[-12,D+12],W,D,...gf});
+    if(floors>1){
+      const uf=this._upperFloor(W,D,Math.floor(beds/2)+1,baths);
+      sheets.push({id:'A5',title:'SHEET A5: FIRST FLOOR PLAN',xlim:[-12,W+12],ylim:[-12,D+12],W,D,...uf});
+    }
+    return this._code(sheets);
+  }
+  _groundFloor(W,D,beds,baths,opts){
+    const lw=Math.round(W*.38),ld=Math.round(D*.52);
+    const gw=opts.hasGarage?Math.round(W*.24):0;
+    const rooms=[
+      {x:.5,y:D-ld,w:lw,h:ld-.5,name:'LIVING ROOM',fill:"'#fef9e7'"},
+      {x:lw+.5,y:D-ld,w:Math.round(W*.24),h:Math.round(ld*.52)-.5,name:'DINING ROOM',fill:"'#fff0f0'"},
+      {x:lw+.5,y:D-Math.round(ld*.52)+.5,w:Math.round(W*.24),h:Math.round(ld*.52)-.5,name:'KITCHEN',fill:"'#fef5e7'"},
+    ];
+    if(opts.hasGarage)rooms.push({x:W-gw-.5,y:D-ld,w:gw,h:ld-.5,name:'GARAGE',fill:"'#f0f0f0'"});
+    for(let i=0;i<beds;i++){
+      const bw=Math.round((W*.55)/beds);
+      rooms.push({x:.5+i*bw,y:.5,w:bw-.5,h:Math.round(D*.42),name:i===0?'GUEST BEDROOM':`BEDROOM ${i+1}`,fill:"'#ebf5fb'"});
+    }
+    rooms.push({x:Math.round(W*.56),y:.5,w:Math.round(W*.12),h:Math.round(D*.24),name:'STAIRS',fill:"'#bdbdbd'",hatch:true});
+    rooms.push({x:Math.round(W*.55),y:Math.round(D*.26),w:Math.round(W*.14),h:Math.round(D*.14),name:'BATHROOM',fill:"'#f9f0ff'"});
+    return{rooms};
+  }
+  _upperFloor(W,D,beds,baths){
+    const mw=Math.round(W*.28),md=Math.round(D*.5);
+    const rooms=[
+      {x:.5,y:D-md,w:mw,h:md-.5,name:'MASTER BEDROOM',fill:"'#eef0ff'"},
+      {x:mw+.5,y:D-md,w:Math.round(mw*.55),h:md-.5,name:'MASTER BATH',fill:"'#f9f0ff'"},
+      {x:Math.round(W*.66),y:D-md,w:Math.round(W*.33),h:md-.5,name:'FAMILY ROOM',fill:"'#f0fff0'"},
+    ];
+    const bw2=Math.round(W*.32);
+    for(let i=0;i<Math.min(beds-1,2);i++)
+      rooms.push({x:.5+i*(bw2+.5),y:.5,w:bw2,h:Math.round(D*.43),name:`BEDROOM ${i+2}`,fill:"'#ebf5fb'"});
+    rooms.push({x:Math.round(W*.56),y:.5,w:Math.round(W*.12),h:Math.round(D*.24),name:'STAIRS',fill:"'#bdbdbd'",hatch:true});
+    rooms.push({x:Math.round(W*.55),y:Math.round(D*.26),w:Math.round(W*.14),h:Math.round(D*.14),name:'BATHROOM',fill:"'#f9f0ff'"});
+    return{rooms};
+  }
+  _commercial(W,D,floors){
+    const sheets=[];
+    for(let f=0;f<floors;f++){
+      const id=f===0?'A4':`A${4+f}`;
+      const lbl=f===0?'GROUND FLOOR':'FLOOR '+f;
+      const rooms=f===0?[
+        {x:.5,y:Math.round(D*.55),w:Math.round(W*.3),h:Math.round(D*.44)-.5,name:'RECEPTION & LOBBY',fill:"'#e8f8f5'"},
+        {x:Math.round(W*.32),y:Math.round(D*.55),w:Math.round(W*.26),h:Math.round(D*.44)-.5,name:'CONFERENCE ROOM A',fill:"'#e8f8f5'"},
+        {x:Math.round(W*.6),y:Math.round(D*.55),w:Math.round(W*.2),h:Math.round(D*.44)-.5,name:'BREAK ROOM',fill:"'#fff0f0'"},
+        {x:Math.round(W*.82),y:Math.round(D*.55),w:Math.round(W*.17),h:Math.round(D*.44)-.5,name:'WC',fill:"'#f9f0ff'"},
+        {x:.5,y:.5,w:Math.round(W*.88),h:Math.round(D*.53)-.5,name:'OPEN PLAN OFFICE',fill:"'#eaf4ff'"},
+        {x:Math.round(W*.9),y:.5,w:Math.round(W*.09),h:Math.round(D*.25),name:'STAIRS',fill:"'#bdbdbd'",hatch:true},
+      ]:[
+        {x:.5,y:Math.round(D*.5),w:Math.round(W*.3),h:Math.round(D*.49)-.5,name:`EXECUTIVE SUITE ${f}A`,fill:"'#ecf0f1'"},
+        {x:Math.round(W*.32),y:Math.round(D*.5),w:Math.round(W*.3),h:Math.round(D*.49)-.5,name:'BOARDROOM',fill:"'#e8f8f5'"},
+        {x:Math.round(W*.64),y:Math.round(D*.5),w:Math.round(W*.19),h:Math.round(D*.49)-.5,name:'PRIVATE OFFICES',fill:"'#ecf0f1'"},
+        {x:Math.round(W*.85),y:Math.round(D*.5),w:Math.round(W*.14),h:Math.round(D*.49)-.5,name:'WC',fill:"'#f9f0ff'"},
+        {x:.5,y:.5,w:Math.round(W*.88),h:Math.round(D*.48)-.5,name:`OPEN OFFICE FL.${f}`,fill:"'#eaf4ff'"},
+        {x:Math.round(W*.9),y:.5,w:Math.round(W*.09),h:Math.round(D*.25),name:'STAIRS',fill:"'#bdbdbd'",hatch:true},
+      ];
+      sheets.push({id,title:`SHEET ${id}: ${lbl} — OFFICE PLAN`,xlim:[-12,W+12],ylim:[-12,D+12],W,D,rooms});
+    }
+    return this._code(sheets);
+  }
+  _code(sheets){
+    const n=sheets.length;
+    const lines=[
+      'import matplotlib.pyplot as plt','import matplotlib.patches as patches','',
+      `fig, axs = plt.subplots(${n}, 1, figsize=(16, ${n*12}))`,
+      n>1?'plt.subplots_adjust(hspace=0.4)':'','',
+    ];
+    sheets.forEach((sh,si)=>{
+      const axn=n===1?'ax1':`ax${si+1}`;
+      lines.push(n===1?`${axn} = axs`:`${axn} = axs[${si}]`);
+      lines.push(`${axn}.set_title('${sh.title}', fontsize=16, fontweight='bold', loc='left', pad=20)`);
+      lines.push(`${axn}.add_patch(patches.Rectangle((0, 0), ${sh.W}, ${sh.D}, edgecolor='black', facecolor='white', linewidth=2.5))`);
+      (sh.rooms||[]).forEach((r,ri)=>{
+        const h=r.hatch?`, hatch='///'`:'';
+        lines.push(`${axn}.add_patch(patches.Rectangle((${r.x}, ${r.y}), ${r.w}, ${r.h}, facecolor=${r.fill}, edgecolor='#404040', linewidth=0.8${h}))`);
+        lines.push(`${axn}.text(${+(r.x+r.w/2).toFixed(1)}, ${+(r.y+r.h/2).toFixed(1)}, '${r.name}${r.hatch ? "\\nUP" : "\\n" + Math.round(r.w) + "' x " + Math.round(r.h) + "'"}', ha='center', va='center', fontsize=10)`);
+        if(!r.hatch){
+          const dx=+(r.x+r.w*.2).toFixed(1);
+          lines.push(`${axn}.plot([${dx}, ${+(dx+Math.min(3.5,r.w*.3)).toFixed(1)}], [${+(r.y+r.h).toFixed(1)}, ${+(r.y+r.h).toFixed(1)}], color='red', linewidth=4)`);
+          lines.push(`${axn}.plot([${+(r.x+r.w*.25).toFixed(1)}, ${+(r.x+r.w*.65).toFixed(1)}], [${+r.y.toFixed(1)}, ${+r.y.toFixed(1)}], color='blue', linewidth=3)`);
+        }
+      });
+      lines.push(`${axn}.annotate('', xy=(0,-4), xytext=(${sh.W},-4), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))`);
+      lines.push(`${axn}.text(${sh.W/2}, -6.5, '${sh.W}\\'-0"', ha='center', fontsize=10, color='green', weight='bold')`);
+      lines.push(`${axn}.annotate('', xy=(-4,0), xytext=(-4,${sh.D}), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))`);
+      lines.push(`${axn}.text(-7, ${sh.D/2}, '${sh.D}\\'-0"', ha='center', fontsize=10, color='green', weight='bold', rotation=90)`);
+      lines.push(`${axn}.set_xlim(${sh.xlim[0]}, ${sh.xlim[1]})`);
+      lines.push(`${axn}.set_ylim(${sh.ylim[0]}, ${sh.ylim[1]})`);
+      lines.push(`${axn}.set_aspect('equal')`);
+      lines.push(`${axn}.axis('off')`,'');
+    });
+    lines.push('plt.tight_layout()','plt.show()');
+    return lines.join('\n');
+  }
+}
+
+// ── INTERACTIVE DRAW CANVAS ───────────────────────────
+function ensureDrawModel(id){
+  if(!STATE.drawModel[id]){
+    const def=SHEET_DEFS.find(s=>s.id===id);
+    STATE.drawModel[id]={title:`SHEET ${id}: ${def?.name||'PLAN'}`,xlim:[-10,90],ylim:[-10,55],elements:[]};
+  }
+}
+
+function setupDrawCanvas(sheet){
+  if(!sheet)return;
+  const sc=8*STATE.zoom;
+  const xl=sheet.xlim||[-10,90],yl=sheet.ylim||[-10,55];
+  const W=(xl[1]-xl[0])*sc,H=(yl[1]-yl[0])*sc;
+  DRAW.xlim=xl;DRAW.ylim=yl;DRAW.scale=sc;
+
+  let canvas=document.getElementById('draw-canvas');
+  if(!canvas){
+    canvas=document.createElement('canvas');
+    canvas.id='draw-canvas';
+    Object.assign(canvas.style,{position:'absolute',top:'0',left:'0',zIndex:'10'});
+    document.getElementById('svg-container').style.position='relative';
+    document.getElementById('svg-container').appendChild(canvas);
+    initDrawEvents(canvas);
+  }
+  canvas.width=W;canvas.height=H;
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  canvas.style.cursor=TOOL_CURSORS[STATE.activeTool]||'crosshair';
+  canvas.classList.toggle('active',STATE.drawMode);
+  DRAW.canvas=canvas;DRAW.ctx=canvas.getContext('2d');
+  drawCanvasRender();
+}
+
+const TOOL_CURSORS={select:'default',wall:'crosshair',room:'crosshair',door:'cell',window:'cell',stair:'crosshair',dim:'crosshair',text:'text',erase:'not-allowed'};
+const TOOL_HINTS={select:'Click to select, drag to move, Del to delete',wall:'Click for each vertex, double-click to finish',room:'Drag to draw room rectangle',door:'Click on wall to place 3ft door',window:'Click on wall to place 4ft window',stair:'Drag to draw stair block',dim:'Click start, click end for dimension line',text:'Click to place text annotation',erase:'Click element to delete'};
+
+function initDrawEvents(canvas){
+  canvas.addEventListener('mousedown',onDrawDown);
+  canvas.addEventListener('mousemove',onDrawMove);
+  canvas.addEventListener('mouseup',onDrawUp);
+  canvas.addEventListener('dblclick',onDrawDblClick);
+  canvas.addEventListener('contextmenu',e=>{e.preventDefault();cancelDraw();});
+}
+
+function onDrawDown(e){
+  if(e.button!==0)return;
+  const pt=DRAW.snapPt(DRAW.toWorld(e.offsetX,e.offsetY));
+  const id=STATE.currentSheet;ensureDrawModel(id);const m=STATE.drawModel[id];
+  const tool=STATE.activeTool;
+  if(tool==='select'){selectAt(pt,m);return;}
+  if(tool==='erase'){eraseAt(pt,m);return;}
+  if(tool==='wall'){
+    if(!DRAW.drawing){DRAW.drawing=true;DRAW.wallPts=[pt];}
+    else{DRAW.wallPts.push(pt);}
+    return;
+  }
+  if(tool==='room'||tool==='stair'){DRAW.drawing=true;DRAW.startPt=pt;return;}
+  if(tool==='door'||tool==='window'){placeDoorWin(pt,m,tool);return;}
+  if(tool==='dim'){
+    if(!DRAW.drawing){DRAW.drawing=true;DRAW.startPt=pt;}
+    else{placeDim(DRAW.startPt,pt,m);DRAW.drawing=false;}
+    return;
+  }
+  if(tool==='text'){placeText(pt,m);}
+}
+
+function onDrawMove(e){
+  const pt=DRAW.snapPt(DRAW.toWorld(e.offsetX,e.offsetY));
+  DRAW.previewPt=pt;
+  document.getElementById('tb-coords').textContent=`${pt.x.toFixed(1)}' , ${pt.y.toFixed(1)}'`;
+  drawCanvasRender();
+}
+
+function onDrawUp(e){
+  if(!DRAW.drawing)return;
+  const tool=STATE.activeTool;
+  if(tool==='room'||tool==='stair'){
+    const pt=DRAW.snapPt(DRAW.toWorld(e.offsetX,e.offsetY));
+    const sp=DRAW.startPt;
+    const x=Math.min(sp.x,pt.x),y=Math.min(sp.y,pt.y);
+    const w=Math.abs(pt.x-sp.x),h=Math.abs(pt.y-sp.y);
+    if(w<1||h<1){DRAW.drawing=false;return;}
+    DRAW.drawing=false;
+    if(tool==='stair'){addStair(x,y,w,h);}
+    else{DRAW.pendingRect={x,y,w,h};document.getElementById('room-dialog').classList.add('show');document.getElementById('rd-name').focus();}
+  }
+}
+
+function onDrawDblClick(e){
+  if(STATE.activeTool==='wall'&&DRAW.drawing&&DRAW.wallPts.length>=2){
+    finishWall();
+  }
+}
+
+function selectAt(pt,m){
+  const el=findHit(pt,m.elements);
+  document.getElementById('nav-tool-hint').textContent=el?`Selected element — Del to remove`:'';
+  // Visual feedback via canvas redraw
+  DRAW.selected=el?m.elements.indexOf(el):null;
+  drawCanvasRender();
+}
+
+function eraseAt(pt,m){
+  const idx=findHitIdx(pt,m.elements);
+  if(idx>=0){m.elements.splice(idx,1);saveHistory();renderCurrentSheet();}
+}
+
+function placeDoorWin(pt,m,tool){
+  const size=tool==='door'?3:4;
+  const color=tool==='door'?'red':'blue';
+  const lw=tool==='door'?3:2.5;
+  // Place horizontal by default; determine orientation from nearest wall
+  m.elements.push({type:'line',xvals:[pt.x,pt.x+size],yvals:[pt.y,pt.y],color,linewidth:lw});
+  saveHistory();renderCurrentSheet();
+  toast(tool==='door'?'Door placed':'Window placed','info');
+}
+
+function placeDim(sp,ep,m){
+  const dist=Math.sqrt((ep.x-sp.x)**2+(ep.y-sp.y)**2);
+  m.elements.push({type:'dimline',x1:sp.x,y1:sp.y,x2:ep.x,y2:ep.y,color:'green',lw:1.5});
+  const mx=(sp.x+ep.x)/2,my=(sp.y+ep.y)/2;
+  const isH=Math.abs(sp.y-ep.y)<0.5;
+  m.elements.push({type:'text',x:mx,y:my+(isH?1.8:0),text:`${dist.toFixed(0)}'-0"`,ha:'center',va:'center',fs:9,color:'#1a7a2a',weight:'600'});
+  saveHistory();renderCurrentSheet();
+}
+
+function placeText(pt,m){
+  const txt=prompt('Enter text:');
+  if(!txt)return;
+  m.elements.push({type:'text',x:pt.x,y:pt.y,text:txt,ha:'center',va:'center',fs:10,color:'#333',weight:'500'});
+  saveHistory();renderCurrentSheet();
+}
+
+function addStair(x,y,w,h){
+  const id=STATE.currentSheet;ensureDrawModel(id);const m=STATE.drawModel[id];
+  m.elements.push({type:'rect',x,y,w,h,fill:'#bdbdbd',stroke:'black',linewidth:.8,hatch:'///'});
+  m.elements.push({type:'text',x:x+w/2,y:y+h/2,text:'STAIRS\nUP',ha:'center',va:'center',fs:9,color:'#333',weight:'700'});
+  saveHistory();renderCurrentSheet();
+}
+
+function finishWall(){
+  const id=STATE.currentSheet;ensureDrawModel(id);const m=STATE.drawModel[id];
+  const pts=DRAW.wallPts;
+  for(let i=1;i<pts.length;i++){
+    const p1=pts[i-1],p2=pts[i];
+    m.elements.push({type:'line',xvals:[p1.x,p2.x],yvals:[p1.y,p2.y],color:'black',linewidth:2.5});
+  }
+  DRAW.drawing=false;DRAW.wallPts=[];
+  saveHistory();renderCurrentSheet();toast('Wall added','ok');
+}
+
+function cancelDraw(){DRAW.drawing=false;DRAW.wallPts=[];DRAW.startPt=null;drawCanvasRender();}
+
+function findHit(pt,els){const i=findHitIdx(pt,els);return i>=0?els[i]:null;}
+function findHitIdx(pt,els){
+  const tol=2;
+  for(let i=(els||[]).length-1;i>=0;i--){
+    const e=els[i];
+    if(e.type==='rect'){if(pt.x>=e.x-tol&&pt.x<=e.x+e.w+tol&&pt.y>=e.y-tol&&pt.y<=e.y+e.h+tol)return i;}
+    else if(e.type==='line'){
+      const[x1,x2]=[e.xvals[0],e.xvals[1]],[y1,y2]=[e.yvals[0],e.yvals[1]];
+      const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+      if(len<0.1)continue;
+      const t=((pt.x-x1)*dx+(pt.y-y1)*dy)/(len*len);
+      if(t<0||t>1)continue;
+      const nx=x1+t*dx-pt.x,ny=y1+t*dy-pt.y;
+      if(Math.sqrt(nx*nx+ny*ny)<tol*1.5)return i;
+    }else if(e.type==='text'){if(Math.abs(pt.x-e.x)<tol*3&&Math.abs(pt.y-e.y)<tol*3)return i;}
+  }
+  return -1;
+}
+
+function saveHistory(){
+  const id=STATE.currentSheet;const m=STATE.drawModel[id];if(!m)return;
+  if(!STATE.history[id])STATE.history[id]=[];
+  const hist=STATE.history[id];
+  const idx=STATE.historyIdx[id]??-1;
+  hist.splice(idx+1);
+  hist.push(JSON.parse(JSON.stringify(m.elements)));
+  STATE.historyIdx[id]=hist.length-1;
+}
+
+function undoDraw(){
+  const id=STATE.currentSheet;
+  const hist=STATE.history[id];if(!hist||!hist.length)return;
+  const idx=(STATE.historyIdx[id]??hist.length)-1;
+  if(idx<0)return;
+  STATE.historyIdx[id]=idx;
+  STATE.drawModel[id].elements=JSON.parse(JSON.stringify(hist[idx]));
+  renderCurrentSheet();toast('Undo','info');
+}
+
+function redoDraw(){
+  const id=STATE.currentSheet;
+  const hist=STATE.history[id];if(!hist)return;
+  const idx=(STATE.historyIdx[id]??-1)+1;
+  if(idx>=hist.length)return;
+  STATE.historyIdx[id]=idx;
+  STATE.drawModel[id].elements=JSON.parse(JSON.stringify(hist[idx]));
+  renderCurrentSheet();toast('Redo','info');
+}
+
+function clearDrawSheet(){
+  const id=STATE.currentSheet;
+  if(!STATE.drawModel[id])return;
+  if(!confirm('Clear all drawn elements on this sheet?'))return;
+  STATE.drawModel[id].elements=[];
+  saveHistory();renderCurrentSheet();toast('Sheet cleared','info');
+}
+
+function drawCanvasRender(){
+  const canvas=DRAW.canvas;if(!canvas||!DRAW.ctx||!STATE.drawMode)return;
+  const ctx=DRAW.ctx;const W=canvas.width,H=canvas.height;
+  const sc=DRAW.scale;
+  const xl=DRAW.xlim,yl=DRAW.ylim;
+  const tx=wx=>(wx-xl[0])*sc;
+  const ty=wy=>(yl[1]-wy)*sc;
+  ctx.clearRect(0,0,W,H);
+
+  // Snap grid
+  ctx.strokeStyle='rgba(100,120,255,0.1)';ctx.lineWidth=.5;
+  const snap=DRAW.snap||1;
+  for(let gx=Math.ceil(xl[0]/snap)*snap;gx<=xl[1];gx+=snap){ctx.beginPath();ctx.moveTo(tx(gx),0);ctx.lineTo(tx(gx),H);ctx.stroke();}
+  for(let gy=Math.ceil(yl[0]/snap)*snap;gy<=yl[1];gy+=snap){ctx.beginPath();ctx.moveTo(0,ty(gy));ctx.lineTo(W,ty(gy));ctx.stroke();}
+
+  const tool=STATE.activeTool;
+  const ep=DRAW.previewPt;
+
+  // Cursor crosshair
+  if(ep&&tool!=='select'&&tool!=='erase'){
+    ctx.strokeStyle='rgba(31,111,235,0.5)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(tx(ep.x),0);ctx.lineTo(tx(ep.x),H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,ty(ep.y));ctx.lineTo(W,ty(ep.y));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#1f6feb';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(tx(ep.x),ty(ep.y),5,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+
+  // Room/stair preview
+  if(DRAW.drawing&&DRAW.startPt&&ep&&(tool==='room'||tool==='stair')){
+    const sp=DRAW.startPt;
+    const sx=tx(Math.min(sp.x,ep.x)),sy=ty(Math.max(sp.y,ep.y));
+    const sw=Math.abs(ep.x-sp.x)*sc,sh=Math.abs(ep.y-sp.y)*sc;
+    ctx.fillStyle=tool==='room'?'rgba(255,248,200,0.35)':'rgba(180,180,180,0.35)';
+    ctx.strokeStyle='#1f6feb';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+    ctx.fillRect(sx,sy,sw,sh);ctx.strokeRect(sx,sy,sw,sh);ctx.setLineDash([]);
+    const rw=Math.abs(ep.x-sp.x),rh=Math.abs(ep.y-sp.y);
+    ctx.fillStyle='#1f6feb';ctx.font='bold 11px monospace';ctx.textAlign='center';
+    if(sw>20)ctx.fillText(`${rw.toFixed(0)}'`,sx+sw/2,Math.max(sy-5,12));
+    if(sh>20){ctx.save();ctx.translate(sx+sw+14,sy+sh/2);ctx.rotate(Math.PI/2);ctx.fillText(`${rh.toFixed(0)}'`,0,0);ctx.restore();}
+  }
+
+  // Wall preview
+  if(tool==='wall'&&DRAW.wallPts.length>0){
+    const pts=ep?[...DRAW.wallPts,ep]:DRAW.wallPts;
+    ctx.strokeStyle='#1a1a1a';ctx.lineWidth=3;ctx.lineJoin='miter';ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(tx(pts[0].x),ty(pts[0].y));
+    for(let i=1;i<pts.length-(ep?1:0);i++)ctx.lineTo(tx(pts[i].x),ty(pts[i].y));
+    ctx.stroke();
+    if(ep&&pts.length>1){
+      const last=pts[pts.length-2];
+      ctx.strokeStyle='#1f6feb';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+      ctx.beginPath();ctx.moveTo(tx(last.x),ty(last.y));ctx.lineTo(tx(ep.x),ty(ep.y));ctx.stroke();ctx.setLineDash([]);
+      const len=Math.sqrt((ep.x-last.x)**2+(ep.y-last.y)**2);
+      ctx.fillStyle='#1f6feb';ctx.font='bold 10px monospace';ctx.textAlign='center';
+      ctx.fillText(`${len.toFixed(1)}'`,(tx(last.x)+tx(ep.x))/2,(ty(last.y)+ty(ep.y))/2-8);
+    }
+    // Snap points
+    for(const p of DRAW.wallPts){ctx.fillStyle='#fff';ctx.strokeStyle='#1f6feb';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(tx(p.x),ty(p.y),4,0,Math.PI*2);ctx.fill();ctx.stroke();}
+  }
+
+  // Dim preview
+  if(tool==='dim'&&DRAW.drawing&&DRAW.startPt&&ep){
+    const sp=DRAW.startPt;
+    ctx.strokeStyle='#27c93f';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(tx(sp.x),ty(sp.y));ctx.lineTo(tx(ep.x),ty(ep.y));ctx.stroke();ctx.setLineDash([]);
+    const dist=Math.sqrt((ep.x-sp.x)**2+(ep.y-sp.y)**2);
+    ctx.fillStyle='#27c93f';ctx.font='bold 11px monospace';ctx.textAlign='center';
+    ctx.fillText(`${dist.toFixed(1)}'`,(tx(sp.x)+tx(ep.x))/2,(ty(sp.y)+ty(ep.y))/2-10);
+  }
+}
+
+// ── THREE.JS 3D RENDERER (fixed) ──────────────────────
+const renderers3d={main:null,split:null};
+const scenes3d={main:null,split:null};
+const cameras3d={main:null,split:null};
+const rafs3d={main:null,split:null};
+let rdr3d=null,sce3d=null,cam3d=null;
+
+function init3D(canvas,building,parsedSheets,slot='main'){
+  if(!window.THREE)return;
+  if(!building)building={width:80,depth:40,floors:2,floorHeight:10,wallThickness:.67};
+  if(renderers3d[slot]){renderers3d[slot].dispose();cancelAnimationFrame(rafs3d[slot]);}
+  const W=Math.max(canvas.clientWidth||canvas.offsetWidth||400,100);
+  const H=Math.max(canvas.clientHeight||canvas.offsetHeight||300,100);
+  const rdr=new THREE.WebGLRenderer({canvas,antialias:true});
+  rdr.setSize(W,H);rdr.setPixelRatio(Math.min(devicePixelRatio,2));
+  rdr.setClearColor(0x0d1117,1);rdr.shadowMap.enabled=true;
+  const sce=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(50,W/H,.1,2000);
+  renderers3d[slot]=rdr;scenes3d[slot]=sce;cameras3d[slot]=cam;
+  if(slot==='main'){rdr3d=rdr;sce3d=sce;cam3d=cam;}
+
+  const bw=building.width||80,bd=building.depth||40,bfl=building.floors||2,bfh=building.floorHeight||10;
+  const cx=bw/2,cz=bd/2,th=bfl*bfh;
+
+  // ── FIXED: declare localOrb BEFORE using it ──
+  const localOrb={theta:Math.PI/5,phi:Math.PI/3.5,radius:Math.max(bw,bd)*2.2,drag:false,lx:0,ly:0};
+  moveCam3(cam,cx,cz,th*.35,localOrb);
+
+  // Lights
+  sce.add(new THREE.AmbientLight(0x8090a0,.9));
+  const sun=new THREE.DirectionalLight(0xfff5e0,1.5);sun.position.set(60,100,80);sun.castShadow=true;sce.add(sun);
+  const fill2=new THREE.DirectionalLight(0x6080ff,.3);fill2.position.set(-40,30,-40);sce.add(fill2);
+
+  // Ground
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.MeshLambertMaterial({color:0x2a5525}));
+  gnd.rotation.x=-Math.PI/2;gnd.position.y=-.1;gnd.receiveShadow=true;sce.add(gnd);
+  sce.add(new THREE.GridHelper(400,40,0x1c3a18,0x162e14));
+  sce.add(new THREE.AxesHelper(Math.max(bw,bd)*.12));
+
+  const C3D={living:0xfef9e7,bedroom:0xd6eaf8,kitchen:0xfdebd0,bathroom:0xf5eef8,garage:0xdde3e8,
+    dining:0xfdedec,family:0xeafaf1,master:0xeaf0ff,stairs:0xd0d3d4,hallway:0xf0f0f0,office:0xe0f7fa,default:0xf5f5f5};
+
+  for(let fi=0;fi<bfl;fi++){
+    const fy=fi*bfh;
+    // Floor slab
+    const sl=new THREE.Mesh(new THREE.BoxGeometry(bw,.2,bd),new THREE.MeshLambertMaterial({color:0xa8a8a8}));
+    sl.position.set(cx,fy+.1,cz);sce.add(sl);
+    // Rooms from parsed sheets
+    const fp=parsedSheets&&parsedSheets[fi];
+    if(fp&&fp.elements){
+      for(const e of fp.elements){
+        if(!e||e.type!=='rect'||e.w<=2||e.h<=2||e.fill==='white'||e.fill==='#ffffff')continue;
+        const colHex=parseInt((e.fill||'#f5f5f5').replace('#',''),16)||0xf5f5f5;
+        const roomH=bfh-.3;
+        const geo=new THREE.BoxGeometry(Math.max(e.w-.1,.5),roomH,Math.max(e.h-.1,.5));
+        const mat=new THREE.MeshLambertMaterial({color:colHex,transparent:true,opacity:.88});
+        const mesh=new THREE.Mesh(geo,mat);
+        mesh.position.set(e.x+e.w/2,fy+roomH/2+.2,e.y+e.h/2);
+        mesh.castShadow=true;mesh.receiveShadow=true;sce.add(mesh);
+        sce.add(Object.assign(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x334455})),{position:mesh.position.clone()}));
+      }
+    }
+  }
+
+  // Exterior walls (semi-transparent)
+  const wallMat=new THREE.MeshLambertMaterial({color:0x7080a0,transparent:true,opacity:.38});
+  const wt2=building.wallThickness||.67;
+  [[bw,th,wt2,cx,th/2,0],[bw,th,wt2,cx,th/2,bd],[wt2,th,bd,0,th/2,cz],[wt2,th,bd,bw,th/2,cz]]
+    .forEach(([w,h,d,x,y,z])=>{const wl=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);wl.position.set(x,y,z);sce.add(wl);});
+
+  // Inter-floor slabs
+  for(let fi=1;fi<bfl;fi++){
+    const s=new THREE.Mesh(new THREE.BoxGeometry(bw,.12,bd),new THREE.MeshLambertMaterial({color:0x888899,transparent:true,opacity:.7}));
+    s.position.set(cx,fi*bfh,cz);sce.add(s);
+  }
+
+  // Roof
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(bw+.8,.4,bd+.8),new THREE.MeshLambertMaterial({color:0x3a2818}));
+  roof.position.set(cx,th+.2,cz);sce.add(roof);
+
+  // Controls — use localOrb closure
+  canvas.onmousedown=e=>{localOrb.drag=true;localOrb.lx=e.clientX;localOrb.ly=e.clientY;e.preventDefault();};
+  canvas.onmousemove=e=>{
+    if(!localOrb.drag)return;
+    localOrb.theta-=(e.clientX-localOrb.lx)*.006;
+    localOrb.phi=Math.max(.08,Math.min(1.52,localOrb.phi-(e.clientY-localOrb.ly)*.006));
+    localOrb.lx=e.clientX;localOrb.ly=e.clientY;
+    moveCam3(cam,cx,cz,th*.35,localOrb);
+  };
+  canvas.onmouseup=canvas.onmouseleave=()=>localOrb.drag=false;
+  canvas.onwheel=e=>{localOrb.radius=Math.max(20,Math.min(900,localOrb.radius+e.deltaY*.35));moveCam3(cam,cx,cz,th*.35,localOrb);e.preventDefault();};
+  canvas.addEventListener('touchstart',e=>{localOrb.drag=true;localOrb.lx=e.touches[0].clientX;localOrb.ly=e.touches[0].clientY;},{passive:true});
+  canvas.addEventListener('touchmove',e=>{
+    if(!localOrb.drag)return;
+    localOrb.theta-=(e.touches[0].clientX-localOrb.lx)*.006;
+    localOrb.phi=Math.max(.08,Math.min(1.52,localOrb.phi-(e.touches[0].clientY-localOrb.ly)*.006));
+    localOrb.lx=e.touches[0].clientX;localOrb.ly=e.touches[0].clientY;
+    moveCam3(cam,cx,cz,th*.35,localOrb);
+  },{passive:true});
+  canvas.addEventListener('touchend',()=>localOrb.drag=false);
+
+  const loop=()=>{rafs3d[slot]=requestAnimationFrame(loop);rdr.render(sce,cam);};loop();
+  new ResizeObserver(()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(w>0&&h>0){rdr.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}}).observe(canvas);
+}
+
+function moveCam3(cam,cx,cz,cy,o){
+  if(!cam||!o)return;
+  cam.position.set(cx+o.radius*Math.sin(o.phi)*Math.sin(o.theta),cy+o.radius*Math.cos(o.phi),cz+o.radius*Math.sin(o.phi)*Math.cos(o.theta));
+  cam.lookAt(cx,cy*.35,cz);
+}
+
+function show3D(target='main'){
+  if(!STATE.allParsed.length&&!Object.keys(STATE.drawModel).length)return;
+  const fps=STATE.allParsed.filter(s=>s.title&&(s.title.includes('FLOOR')||s.title.includes('PLAN')));
+  const b=STATE.building||{width:80,depth:40,floors:2,floorHeight:10,wallThickness:.67};
+  const canvasId=target==='split'?'three-canvas-split':'three-canvas';
+  const slot=target==='split'?'split':'main';
+  const canvas=document.getElementById(canvasId);if(!canvas)return;
+  const tryInit=()=>{
+    const W=canvas.clientWidth||canvas.offsetWidth;
+    const H=canvas.clientHeight||canvas.offsetHeight;
+    if(W>0&&H>0)init3D(canvas,b,fps.length?fps:STATE.allParsed,slot);
+    else setTimeout(tryInit,50);
+  };
+  tryInit();
+}
+
+// ── COST ESTIMATOR ────────────────────────────────────
+function estimateCost(building,sheets){
+  if(!building||!building.width)return null;
+  const b=building,ta=b.width*b.depth*(b.floors||2);
+  const wallA=2*(b.width+b.depth)*(b.floorHeight||10)*(b.floors||2);
+  const roofA=b.width*b.depth;
+  const baths=Math.max(2,(sheets||[]).reduce((n,s)=>n+((s&&s.elements)||[]).filter(e=>e&&e.fill&&(e.fill.includes('f0ff')||e.fill.includes('f9f0'))).length,0));
+  const items=[
+    {k:'Foundation & Slab',v:Math.round(ta/2*18)},{k:'Structural Framing',v:Math.round(ta*19)},
+    {k:'Exterior Walls',v:Math.round(wallA*22)},{k:'Roofing System',v:Math.round(roofA*16)},
+    {k:'Electrical',v:Math.round(ta*7)},{k:'Plumbing',v:Math.round(ta*9+baths*3500)},
+    {k:'HVAC Systems',v:Math.round(ta*9)},{k:'Insulation',v:Math.round(ta*5)},
+    {k:'Drywall/Ceilings',v:Math.round(ta*6)},{k:'Flooring',v:Math.round(ta*11)},
+    {k:'Paint & Finishes',v:Math.round(ta*4)},{k:'Windows & Doors',v:Math.round(ta*5)},
+    {k:'Kitchen Fit-out',v:Math.round(ta*8)},{k:`Bathrooms (${baths})`,v:Math.round(baths*9000)},
+  ];
+  const sub=items.reduce((s,i)=>s+i.v,0),con=Math.round(sub*.1),tot=sub+con;
+  const bom=[
+    {m:'Concrete (m³)',q:Math.round(ta/2*.15)},{m:'Steel Rebar (T)',q:Math.round(ta/2*.012)},
+    {m:'CMU Blocks (pcs)',q:Math.round(wallA*8)},{m:'Cement (50kg bags)',q:Math.round(ta/2*2.5)},
+    {m:'Sand (m³)',q:Math.round(ta/2*.3)},{m:'Structural Lumber (BF)',q:Math.round(ta*3)},
+    {m:'Drywall Sheets',q:Math.round(ta/32)},{m:'Insulation (sqft)',q:Math.round(wallA)},
+  ];
+  return{items,sub,con,tot,sqft:Math.round(tot/ta),ta,bom};
+}
+
+// ── EXAMPLES ──────────────────────────────────────────
+const EXAMPLES={
+residential:`import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+fig, axs = plt.subplots(3, 1, figsize=(16, 36))
+plt.subplots_adjust(hspace=0.4)
+
+style_wall = dict(edgecolor='black', facecolor='white', linewidth=2.5)
+style_room = dict(edgecolor='#404040', facecolor='#f0f0f0', linewidth=0.5)
+style_fill_green = dict(edgecolor='darkgreen', facecolor='#c8e6c9', linewidth=1)
+style_fill_concrete = dict(edgecolor='black', facecolor='#e0e0e0', linewidth=1)
+
+ax1 = axs[0]
+ax1.set_title('SHEET A1: SITE PLAN', fontsize=16, fontweight='bold', loc='left', pad=20)
+land = patches.Rectangle((0, 0), 100, 70, linewidth=2, **style_fill_green)
+ax1.add_patch(land)
+building = patches.Rectangle((10, 15), 80, 40, linewidth=3, edgecolor='black', facecolor='#bdbdbd')
+ax1.add_patch(building)
+ax1.text(50, 35, 'RESIDENTIAL BUILDING\\n80\\' x 40\\'', ha='center', va='center', fontsize=12, weight='bold')
+driveway = patches.Rectangle((90, 20), 10, 10, linewidth=1, **style_fill_concrete)
+ax1.add_patch(driveway)
+ax1.text(95, 25, 'DRIVEWAY', ha='center', fontsize=8, rotation=90)
+parking = patches.Rectangle((78, 1), 10, 18, linewidth=1, **style_fill_concrete)
+ax1.add_patch(parking)
+ax1.text(83, 10, 'PARKING\\n(2 Cars)', ha='center', fontsize=8)
+ax1.annotate('N', xy=(5, 5), xytext=(5, 10), fontsize=14, ha='center', weight='bold', arrowprops=dict(arrowstyle='->', color='black', lw=2))
+ax1.plot([0, 100, 100, 0, 0], [0, 0, 70, 70, 0], 'k-', linewidth=3)
+ax1.annotate('', xy=(0,-3), xytext=(100,-3), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))
+ax1.text(50,-5,"100'-0\\"",ha='center',fontsize=10,color='green',weight='bold')
+ax1.annotate('', xy=(-3,0), xytext=(-3,70), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))
+ax1.text(-6,35,"70'-0\\"",ha='center',fontsize=10,color='green',weight='bold',rotation=90)
+ax1.set_xlim(-10, 115)
+ax1.set_ylim(-10, 82)
+ax1.set_aspect('equal')
+ax1.axis('off')
+
+ax2 = axs[1]
+ax2.set_title('SHEET A4: GROUND FLOOR PLAN', fontsize=16, fontweight='bold', loc='left', pad=20)
+outer = patches.Rectangle((0, 0), 80, 40, **style_wall)
+ax2.add_patch(outer)
+living = patches.Rectangle((0.5, 20.5), 35, 19, facecolor='#fef9e7', edgecolor='#404040', linewidth=0.8)
+ax2.add_patch(living)
+ax2.text(18, 30, 'LIVING ROOM\\n18\\' x 20\\'', ha='center', va='center', fontsize=11)
+dining = patches.Rectangle((36, 20.5), 23.5, 19, facecolor='#fff0f0', edgecolor='#404040', linewidth=0.8)
+ax2.add_patch(dining)
+ax2.text(47.5, 30, 'DINING / KITCHEN\\n22\\' x 20\\'', ha='center', va='center', fontsize=11)
+b1 = patches.Rectangle((0.5, 0.5), 15, 19, facecolor='#ebf5fb', edgecolor='#404040', linewidth=0.8)
+ax2.add_patch(b1)
+ax2.text(8, 10, 'GUEST BED\\n12\\' x 18\\'', ha='center', va='center', fontsize=10)
+bath1 = patches.Rectangle((16, 0.5), 10, 8, facecolor='#f9f0ff', edgecolor='#404040', linewidth=0.8)
+ax2.add_patch(bath1)
+ax2.text(21, 4.5, 'BATH\\n8\\' x 6\\'', ha='center', va='center', fontsize=9)
+stairs = patches.Rectangle((60, 1), 10, 16, facecolor='#bdbdbd', edgecolor='black', hatch='///')
+ax2.add_patch(stairs)
+ax2.text(65, 9, 'STAIRS\\nUP', ha='center', va='center', fontsize=10, weight='bold')
+garage = patches.Rectangle((60.5, 20.5), 19, 19, facecolor='#f0f0f0', edgecolor='#404040', linewidth=0.8)
+ax2.add_patch(garage)
+ax2.text(70, 30, 'GARAGE\\n18\\' x 18\\'', ha='center', va='center', fontsize=11)
+ax2.plot([20, 25], [40, 40], color='red', linewidth=4)
+ax2.plot([38, 43], [20, 20], color='red', linewidth=4)
+ax2.plot([5, 15], [40, 40], color='blue', linewidth=3)
+ax2.plot([0, 0], [25, 35], color='blue', linewidth=3)
+ax2.plot([0, 0], [5, 15], color='blue', linewidth=3)
+ax2.annotate('', xy=(0,-3), xytext=(80,-3), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))
+ax2.text(40,-5,"80'-0\\"",ha='center',fontsize=10,color='green')
+ax2.annotate('', xy=(-3,0), xytext=(-3,40), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))
+ax2.text(-6,20,"40'-0\\"",ha='center',fontsize=10,color='green',rotation=90)
+ax2.set_xlim(-10, 85)
+ax2.set_ylim(-10, 50)
+ax2.set_aspect('equal')
+ax2.axis('off')
+
+ax3 = axs[2]
+ax3.set_title('SHEET A5: FIRST FLOOR PLAN', fontsize=16, fontweight='bold', loc='left', pad=20)
+outer = patches.Rectangle((0, 0), 80, 40, **style_wall)
+ax3.add_patch(outer)
+master = patches.Rectangle((0.5, 20.5), 20, 19, facecolor='#eef0ff', edgecolor='#404040', linewidth=0.8)
+ax3.add_patch(master)
+ax3.text(10.5, 30, 'MASTER\\nBEDROOM\\n16\\' x 18\\'', ha='center', va='center', fontsize=11)
+mbath = patches.Rectangle((21, 20.5), 12, 19, facecolor='#f9f0ff', edgecolor='#404040', linewidth=0.8)
+ax3.add_patch(mbath)
+ax3.text(27, 30, 'MASTER\\nBATH\\n10\\' x 18\\'', ha='center', va='center', fontsize=10)
+b2 = patches.Rectangle((0.5, 0.5), 18, 19, facecolor='#ebf5fb', edgecolor='#404040', linewidth=0.8)
+ax3.add_patch(b2)
+ax3.text(9.5, 10, 'BEDROOM 2\\n14\\' x 16\\'', ha='center', va='center', fontsize=11)
+b3 = patches.Rectangle((40, 0.5), 18, 19, facecolor='#ebf5fb', edgecolor='#404040', linewidth=0.8)
+ax3.add_patch(b3)
+ax3.text(49, 10, 'BEDROOM 3\\n14\\' x 16\\'', ha='center', va='center', fontsize=11)
+hall = patches.Rectangle((19, 10), 39, 9, facecolor='#f5f5f5', edgecolor='black', linewidth=0.5)
+ax3.add_patch(hall)
+ax3.text(38.5, 14.5, 'HALLWAY', ha='center', fontsize=10)
+stairs = patches.Rectangle((60, 1), 10, 16, facecolor='#bdbdbd', edgecolor='black', hatch='///')
+ax3.add_patch(stairs)
+ax3.text(65, 9, 'STAIRS\\nDN', ha='center', va='center', fontsize=10, weight='bold')
+fam = patches.Rectangle((40.5, 20.5), 39, 19, facecolor='#f0fff0', edgecolor='#404040', linewidth=0.8)
+ax3.add_patch(fam)
+ax3.text(60, 30, 'FAMILY ROOM\\n38\\' x 18\\'', ha='center', va='center', fontsize=11)
+ax3.plot([5, 15], [40, 40], color='blue', linewidth=3)
+ax3.plot([45, 55], [40, 40], color='blue', linewidth=3)
+ax3.plot([0, 0], [25, 35], color='blue', linewidth=3)
+ax3.plot([80, 80], [25, 35], color='blue', linewidth=3)
+ax3.plot([8, 15], [40, 40], color='red', linewidth=4)
+ax3.annotate('', xy=(0,-3), xytext=(80,-3), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))
+ax3.text(40,-5,"80'-0\\"",ha='center',fontsize=10,color='green')
+ax3.set_xlim(-10, 85)
+ax3.set_ylim(-10, 50)
+ax3.set_aspect('equal')
+ax3.axis('off')
+
+plt.tight_layout()
+plt.show()`,
+
+villa:`import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+fig, axs = plt.subplots(2, 1, figsize=(20, 28))
+plt.subplots_adjust(hspace=0.35)
+
+ax1 = axs[0]
+ax1.set_title('SHEET A4: GROUND FLOOR PLAN — 5BR LUXURY VILLA', fontsize=16, fontweight='bold', loc='left', pad=20)
+ax1.add_patch(patches.Rectangle((0,0),120,60,edgecolor='black',facecolor='white',linewidth=2.5))
+ax1.add_patch(patches.Rectangle((.5,34),28,25.5,facecolor='#eafaf1',edgecolor='#27ae60',linewidth=0.8))
+ax1.text(14.5,46,'GRAND LIVING\n26\\'x24\\'',ha='center',va='center',fontsize=11)
+ax1.add_patch(patches.Rectangle((29,34),22,25.5,facecolor='#fff0f0',edgecolor='#404040',linewidth=0.8))
+ax1.text(40,46,'FORMAL DINING\n20\\'x24\\'',ha='center',va='center',fontsize=11)
+ax1.add_patch(patches.Rectangle((52,34),20,25.5,facecolor='#fef5e7',edgecolor='#404040',linewidth=0.8))
+ax1.text(62,46,'GOURMET\nKITCHEN\n18\\'x24\\'',ha='center',va='center',fontsize=10)
+ax1.add_patch(patches.Rectangle((.5,12),18,21.5,facecolor='#ebf5fb',edgecolor='#404040',linewidth=0.8))
+ax1.text(9.5,22,'GUEST SUITE\n16\\'x20\\'',ha='center',va='center',fontsize=10)
+ax1.add_patch(patches.Rectangle((19,12),11,12,facecolor='#f9f0ff',edgecolor='#404040',linewidth=0.8))
+ax1.text(24.5,18,'BATH',ha='center',va='center',fontsize=9)
+ax1.add_patch(patches.Rectangle((.5,.5),18,11,facecolor='#f0faff',edgecolor='#404040',linewidth=0.8))
+ax1.text(9.5,6,'HOME OFFICE\n16\\'x10\\'',ha='center',va='center',fontsize=10)
+ax1.add_patch(patches.Rectangle((73,.5),46.5,33,facecolor='#f0f0f0',edgecolor='#404040',linewidth=0.8))
+ax1.text(96,17,'3-CAR GARAGE\n44\\'x32\\'',ha='center',va='center',fontsize=12,weight='bold')
+ax1.add_patch(patches.Rectangle((72,34),10,22,facecolor='#bdbdbd',edgecolor='black',hatch='///'))
+ax1.text(77,45,'STAIRS\nUP',ha='center',va='center',fontsize=10,weight='bold')
+ax1.plot([15,21],[60,60],color='red',linewidth=4)
+ax1.plot([8,14],[60,60],color='blue',linewidth=3)
+ax1.plot([38,48],[60,60],color='blue',linewidth=3)
+ax1.annotate('',xy=(0,-3),xytext=(120,-3),arrowprops=dict(arrowstyle='<->',color='green',lw=1.5))
+ax1.text(60,-5.5,"120'-0\\"",ha='center',fontsize=10,color='green',weight='bold')
+ax1.annotate('',xy=(-3,0),xytext=(-3,60),arrowprops=dict(arrowstyle='<->',color='green',lw=1.5))
+ax1.text(-6,30,"60'-0\\"",ha='center',fontsize=10,color='green',weight='bold',rotation=90)
+ax1.set_xlim(-12,130);ax1.set_ylim(-12,72);ax1.set_aspect('equal');ax1.axis('off')
+
+ax2 = axs[1]
+ax2.set_title('SHEET A5: FIRST FLOOR PLAN', fontsize=16, fontweight='bold', loc='left', pad=20)
+ax2.add_patch(patches.Rectangle((0,0),120,60,edgecolor='black',facecolor='white',linewidth=2.5))
+ax2.add_patch(patches.Rectangle((.5,36),26,23.5,facecolor='#eef0ff',edgecolor='#2c3e50',linewidth=0.8))
+ax2.text(13.5,47,'MASTER SUITE\n24\\'x22\\'',ha='center',va='center',fontsize=11,weight='bold')
+ax2.add_patch(patches.Rectangle((27,36),15,23.5,facecolor='#f9f0ff',edgecolor='#404040',linewidth=0.8))
+ax2.text(34.5,47,'MASTER\nBATH\n14\\'x22\\'',ha='center',va='center',fontsize=10)
+ax2.add_patch(patches.Rectangle((.5,12),20,23.5,facecolor='#ebf5fb',edgecolor='#404040',linewidth=0.8))
+ax2.text(10.5,23,'BEDROOM 2\n18\\'x22\\'',ha='center',va='center',fontsize=11)
+ax2.add_patch(patches.Rectangle((21.5,12),20,23.5,facecolor='#ebf5fb',edgecolor='#404040',linewidth=0.8))
+ax2.text(31.5,23,'BEDROOM 3\n18\\'x22\\'',ha='center',va='center',fontsize=11)
+ax2.add_patch(patches.Rectangle((43,12),40,47.5,facecolor='#f0fff0',edgecolor='#27ae60',linewidth=0.8))
+ax2.text(63,35,'FAMILY ROOM\n38\\'x46\\'',ha='center',va='center',fontsize=12)
+ax2.add_patch(patches.Rectangle((44,59),30,5,facecolor='#e0e0e0',edgecolor='black',linewidth=1,hatch='...'))
+ax2.text(59,61.5,'BALCONY',ha='center',fontsize=9)
+ax2.add_patch(patches.Rectangle((83,34),10,22,facecolor='#bdbdbd',edgecolor='black',hatch='///'))
+ax2.text(88,45,'STAIRS\nDN',ha='center',va='center',fontsize=10,weight='bold')
+ax2.plot([10,17],[60,60],color='red',linewidth=4)
+ax2.plot([3,9],[60,60],color='blue',linewidth=3)
+ax2.plot([50,62],[60,60],color='blue',linewidth=3)
+ax2.annotate('',xy=(0,-3),xytext=(120,-3),arrowprops=dict(arrowstyle='<->',color='green',lw=1.5))
+ax2.text(60,-5.5,"120'-0\\"",ha='center',fontsize=10,color='green',weight='bold')
+ax2.set_xlim(-12,130);ax2.set_ylim(-12,72);ax2.set_aspect('equal');ax2.axis('off')
+
+plt.tight_layout()
+plt.show()`,
+
+commercial:`import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+fig, axs = plt.subplots(2, 1, figsize=(18, 26))
+
+ax1 = axs[0]
+ax1.set_title('SHEET A4: GROUND FLOOR — RECEPTION & OPEN OFFICE', fontsize=14, fontweight='bold', loc='left', pad=20)
+ax1.add_patch(patches.Rectangle((0,0),100,60,edgecolor='black',facecolor='white',linewidth=2.5))
+ax1.add_patch(patches.Rectangle((.5,38),30,21.5,facecolor='#e8f8f5',edgecolor='#16a085',linewidth=0.8))
+ax1.text(15.5,49,'RECEPTION\n& LOBBY\n28\\'x20\\'',ha='center',va='center',fontsize=11,weight='bold')
+ax1.add_patch(patches.Rectangle((31,38),24,21.5,facecolor='#e8f8f5',edgecolor='#16a085',linewidth=0.8))
+ax1.text(43,49,'CONFERENCE A\n22\\'x20\\'',ha='center',va='center',fontsize=11)
+ax1.add_patch(patches.Rectangle((56,38),18,21.5,facecolor='#fff0f0',edgecolor='#404040',linewidth=0.8))
+ax1.text(65,49,'BREAK ROOM\n16\\'x20\\'',ha='center',va='center',fontsize=10)
+ax1.add_patch(patches.Rectangle((75,38),12,21.5,facecolor='#f9f0ff',edgecolor='#404040',linewidth=0.8))
+ax1.text(81,49,'WC\nFACILITIES',ha='center',va='center',fontsize=10)
+ax1.add_patch(patches.Rectangle((.5,.5),88,37,facecolor='#eaf4ff',edgecolor='#2980b9',linewidth=0.8))
+ax1.text(44.5,18,'OPEN PLAN OFFICE\n86\\'x36\\'',ha='center',va='center',fontsize=14,weight='bold')
+ax1.add_patch(patches.Rectangle((89,.5),10,15,facecolor='#bdbdbd',edgecolor='black',hatch='///'))
+ax1.text(94,8,'STAIRS\nUP',ha='center',va='center',fontsize=9,weight='bold')
+ax1.plot([20,27],[60,60],color='red',linewidth=4)
+ax1.plot([5,15],[60,60],color='blue',linewidth=3)
+ax1.plot([40,52],[60,60],color='blue',linewidth=3)
+ax1.plot([0,0],[8,20],color='blue',linewidth=3)
+ax1.annotate('',xy=(0,-3),xytext=(100,-3),arrowprops=dict(arrowstyle='<->',color='green',lw=1.5))
+ax1.text(50,-5.5,"100'-0\\"",ha='center',fontsize=10,color='green')
+ax1.set_xlim(-10,112);ax1.set_ylim(-10,72);ax1.set_aspect('equal');ax1.axis('off')
+
+ax2 = axs[1]
+ax2.set_title('SHEET A5: FIRST FLOOR — EXECUTIVE & PRIVATE OFFICES', fontsize=14, fontweight='bold', loc='left', pad=20)
+ax2.add_patch(patches.Rectangle((0,0),100,60,edgecolor='black',facecolor='white',linewidth=2.5))
+ax2.add_patch(patches.Rectangle((.5,36),28,23.5,facecolor='#ecf0f1',edgecolor='#404040',linewidth=0.8))
+ax2.text(14.5,47,'EXECUTIVE\nSUITE A\n26\\'x22\\'',ha='center',va='center',fontsize=11,weight='bold')
+ax2.add_patch(patches.Rectangle((29,36),28,23.5,facecolor='#ecf0f1',edgecolor='#404040',linewidth=0.8))
+ax2.text(43,47,'EXECUTIVE\nSUITE B\n26\\'x22\\'',ha='center',va='center',fontsize=11)
+ax2.add_patch(patches.Rectangle((58,36),28,23.5,facecolor='#e8f8f5',edgecolor='#16a085',linewidth=0.8))
+ax2.text(72,47,'BOARDROOM\n26\\'x22\\'',ha='center',va='center',fontsize=11)
+ax2.add_patch(patches.Rectangle((87,36),12.5,23.5,facecolor='#f9f0ff',edgecolor='#404040',linewidth=0.8))
+ax2.text(93.5,47,'WC',ha='center',va='center',fontsize=10)
+ax2.add_patch(patches.Rectangle((.5,.5),88,35,facecolor='#eaf4ff',edgecolor='#2980b9',linewidth=0.8))
+ax2.text(44.5,17,'OPEN PLAN OFFICE — FLOOR 1\n86\\'x34\\'',ha='center',va='center',fontsize=13,weight='bold')
+ax2.add_patch(patches.Rectangle((89,.5),10,15,facecolor='#bdbdbd',edgecolor='black',hatch='///'))
+ax2.text(94,8,'STAIRS\nDN',ha='center',va='center',fontsize=9,weight='bold')
+ax2.plot([15,22],[60,60],color='red',linewidth=4)
+ax2.plot([5,13],[60,60],color='blue',linewidth=3)
+ax2.plot([35,46],[60,60],color='blue',linewidth=3)
+ax2.annotate('',xy=(0,-3),xytext=(100,-3),arrowprops=dict(arrowstyle='<->',color='green',lw=1.5))
+ax2.text(50,-5.5,"100'-0\\"",ha='center',fontsize=10,color='green')
+ax2.set_xlim(-10,112);ax2.set_ylim(-10,72);ax2.set_aspect('equal');ax2.axis('off')
+
+plt.tight_layout()
+plt.show()`,
+
+site:`import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+fig, ax1 = plt.subplots(1, 1, figsize=(16, 12))
+ax1.set_title("SHEET A1: SITE PLAN — 100' x 70' PLOT", fontsize=16, fontweight='bold', loc='left', pad=20)
+ax1.add_patch(patches.Rectangle((0,0),100,70,linewidth=2,edgecolor='darkgreen',facecolor='#c8e6c9'))
+ax1.add_patch(patches.Rectangle((10,15),80,40,linewidth=3,edgecolor='black',facecolor='#bdbdbd'))
+ax1.text(50,35,'RESIDENTIAL BUILDING\\n80\\' x 40\\'',ha='center',va='center',fontsize=13,weight='bold')
+ax1.add_patch(patches.Rectangle((88,15),12,10,linewidth=1,edgecolor='black',facecolor='#e0e0e0'))
+ax1.text(94,20,'DRIVEWAY',ha='center',fontsize=8,rotation=90)
+ax1.add_patch(patches.Rectangle((75,1),12,10,linewidth=1,edgecolor='black',facecolor='#e0e0e0'))
+ax1.text(81,6,'CAR 1',ha='center',fontsize=8)
+ax1.add_patch(patches.Rectangle((75,12),12,10,linewidth=1,edgecolor='black',facecolor='#e0e0e0'))
+ax1.text(81,17,'CAR 2',ha='center',fontsize=8)
+ax1.add_patch(patches.Rectangle((1,56),40,13,facecolor='#a5d6a7',edgecolor='darkgreen',linewidth=1,hatch='/'))
+ax1.text(21,62,'LANDSCAPING',ha='center',fontsize=9,color='darkgreen')
+ax1.annotate('N',xy=(5,5),xytext=(5,10),fontsize=14,ha='center',weight='bold',arrowprops=dict(arrowstyle='->',color='black',lw=2))
+ax1.plot([0,100,100,0,0],[0,0,70,70,0],'k-',linewidth=3)
+ax1.annotate('',xy=(0,-4),xytext=(100,-4),arrowprops=dict(arrowstyle='<->',color='green',lw=1.5))
+ax1.text(50,-6.5,"100'-0\\"",ha='center',fontsize=11,color='green',weight='bold')
+ax1.annotate('',xy=(-4,0),xytext=(-4,70),arrowprops=dict(arrowstyle='<->',color='green',lw=1.5))
+ax1.text(-7,35,"70'-0\\"",ha='center',fontsize=11,color='green',weight='bold',rotation=90)
+ax1.set_xlim(-10,115);ax1.set_ylim(-12,82);ax1.set_aspect('equal');ax1.axis('off')
+plt.tight_layout()
+plt.show()`
+};
+
+// ── AUTO-GENERATE MISSING SHEETS ─────────────────────
+function autoGenerateMissingSheets(sheets,building){
+  if(!building||!building.width)return sheets;
+  const b=building;
+  const existing=new Set(sheets.map(s=>extractSheetId(s.title)));
+  const newSheets=[...sheets];
+  const bw=b.width||80,bd=b.depth||40,wt=b.wallThickness||.67;
+  const fh=b.floorHeight||10,fl=b.floors||2,th=fh*fl;
+  const R=(x,y,w,h,fill,stroke,lw,hatch=null)=>({type:'rect',x,y,w,h,fill,stroke,linewidth:lw,hatch});
+  const L=(x1,y1,x2,y2,color,lw=1)=>({type:'line',xvals:[x1,x2],yvals:[y1,y2],color,linewidth:lw});
+  const T=(x,y,text,ha,va,fs,color,weight,rotation=0)=>({type:'text',x,y,text,ha:ha||'center',va:va||'center',fs:fs||10,color:color||'#333',weight:weight||'500',rotation});
+  const D=(x1,y1,x2,y2)=>({type:'dimline',x1,y1,x2,y2,color:'green',lw:1.5});
+  const DL=(x,y,text,rot=0)=>T(x,y,text,'center','center',9,'green','600',rot);
+
+  if(!existing.has('A2')){
+    const e=[];
+    e.push(R(0,0,bw,bd,'#e8e0d8','#333',2));e.push(R(wt,wt,bw-wt*2,bd-wt*2,'#f5f0ea','#666',1));
+    e.push(R(0,0,bw,wt*2,'#bdbdbd','#444',1));e.push(R(0,bd-wt*2,bw,wt*2,'#bdbdbd','#444',1));
+    e.push(R(0,0,wt*2,bd,'#bdbdbd','#444',1));e.push(R(bw-wt*2,0,wt*2,bd,'#bdbdbd','#444',1));
+    const ft=3;
+    for(const[px,py]of[[0,0],[bw-ft,0],[0,bd-ft],[bw-ft,bd-ft]]){e.push(R(px,py,ft,ft,'#888','#222',1.5));e.push(T(px+ft/2,py+ft/2,'C'));}
+    e.push(L(wt*2,bd/2,bw-wt*2,bd/2,'#888',1.2));e.push(L(bw/2,wt*2,bw/2,bd-wt*2,'#888',1.2));
+    e.push(T(bw/2,bd/2,`RC SLAB-ON-GRADE\n${bw}x${bd} FT`,undefined,undefined,11,'#555','600'));
+    e.push(D(0,-4,bw,-4));e.push(DL(bw/2,-6,`${bw}'-0"`));e.push(D(-4,0,-4,bd));e.push(DL(-7,bd/2,`${bd}'-0"`,90));
+    newSheets.push({title:'SHEET A2: FOUNDATION PLAN',xlim:[-14,bw+14],ylim:[-14,bd+14],elements:e});
+  }
+  if(!existing.has('A3')){
+    const e=[];const cols=4,rows=3;const csx=bw/cols,csy=bd/rows;
+    e.push(R(0,0,bw,bd,'#fafafa','#333',2));
+    for(let ci=0;ci<=cols;ci++){e.push(L(ci*csx,-5,ci*csx,bd+5,'#4488ff',.7));e.push(T(ci*csx,-8,String.fromCharCode(65+ci),undefined,undefined,9,'#2266cc','700'));}
+    for(let ri=0;ri<=rows;ri++){e.push(L(-5,ri*csy,bw+5,ri*csy,'#4488ff',.7));e.push(T(-9,ri*csy,String(ri+1),undefined,undefined,9,'#2266cc','700'));}
+    const cw=2.2;for(let ci=0;ci<=cols;ci++)for(let ri=0;ri<=rows;ri++)e.push(R(ci*csx-cw/2,ri*csy-cw/2,cw,cw,'#555','#111',1.5));
+    for(let ci=1;ci<cols;ci++)e.push(L(ci*csx,0,ci*csx,bd,'#333',2.5));
+    for(let ri=1;ri<rows;ri++)e.push(L(0,ri*csy,bw,ri*csy,'#333',2.5));
+    e.push(T(bw/2,bd/2,`RC FRAME STRUCTURE\nGRID: ${cols}x${rows}`,undefined,undefined,10,'#999','400'));
+    e.push(D(0,-4,bw,-4));e.push(DL(bw/2,-6,`${bw}'-0"`));e.push(D(-4,0,-4,bd));e.push(DL(-7,bd/2,`${bd}'-0"`,90));
+    newSheets.push({title:'SHEET A3: STRUCTURAL PLAN',xlim:[-14,bw+14],ylim:[-14,bd+14],elements:e});
+  }
+  if(!existing.has('A6')){
+    const e=[];const ov=2.5;
+    e.push(R(-ov,-ov,bw+ov*2,bd+ov*2,'#d0c8bc','#333',2));e.push(R(0,0,bw,bd,'#e8e0d4','#666',1));
+    const rx=bw/2,ry1=bd*.28,ry2=bd*.72;
+    e.push(L(rx,ry1,rx,ry2,'#222',2.5));
+    e.push(L(0,0,rx,ry1,'#555',1.5));e.push(L(bw,0,rx,ry1,'#555',1.5));
+    e.push(L(0,bd,rx,ry2,'#555',1.5));e.push(L(bw,bd,rx,ry2,'#555',1.5));
+    e.push(T(rx+3,bd/2,'RIDGE LINE',undefined,undefined,8,'#333','600'));
+    e.push(T(bw*.2,bd*.15,'30° PITCH',undefined,undefined,8,'#555','500'));
+    for(const[dx,dy]of[[bw*.25,bd*.35],[bw*.75,bd*.35],[bw*.25,bd*.65],[bw*.75,bd*.65]]){e.push(R(dx-1,dy-1,2,2,'white','#444',1));e.push(T(dx,dy,'D',undefined,undefined,7,'#666','700'));}
+    e.push(T(bw/2,bd*.5,`ROOF PLAN\nHIP ROOF — 30° PITCH`,undefined,undefined,11,'#777','500'));
+    e.push(D(0,-4-ov,bw,-4-ov));e.push(DL(bw/2,-6.5-ov,`${bw}'-0"`));
+    newSheets.push({title:'SHEET A6: ROOF PLAN',xlim:[-14,bw+14],ylim:[-14,bd+14],elements:e});
+  }
+  if(!existing.has('A7')){
+    const e=[];const ox=bw+16;const ww=4.5,wh=3.8,wgap=6.5;
+    e.push(R(0,0,bw,th,'#f8f5f0','#1a1a1a',2.5));
+    for(let f=1;f<fl;f++)e.push(L(0,f*fh,bw,f*fh,'#aaa',.8));
+    for(let f=0;f<fl;f++){let wx=wgap*.5;while(wx+ww<bw-wgap*.3){e.push(R(wx,f*fh+2,ww,wh,'#d4eaff','#1a5dc4',1.2));e.push(L(wx+ww/2,f*fh+2,wx+ww/2,f*fh+2+wh,'#1a5dc4',.6));wx+=wgap;}}
+    const fdx=(bw-3.5)/2;e.push(R(fdx,0,3.5,7,'#c8a870','#8B6914',1.5));
+    e.push(R(-.5,th,bw+1,.5,'#3a2818','#111',1));e.push(L(-3,0,bw+3,0,'#1a1a1a',2.5));
+    e.push(T(bw/2,-3,'FRONT ELEVATION (SOUTH)',undefined,undefined,10,'#333','700'));
+    e.push(D(bw+2,0,bw+2,th));e.push(DL(bw+8,th/2,`${th}'-0" TOTAL`));
+    e.push(R(ox,0,bd,th,'#f8f5f0','#1a1a1a',2.5));
+    for(let f=1;f<fl;f++)e.push(L(ox,f*fh,ox+bd,f*fh,'#aaa',.8));
+    let wx2=ox+wgap*.5;while(wx2+ww<ox+bd-wgap*.3){for(let f=0;f<fl;f++)e.push(R(wx2,f*fh+2,ww,wh,'#d4eaff','#1a5dc4',1.2));wx2+=wgap;}
+    e.push(R(ox-.5,th,bd+1,.5,'#3a2818','#111',1));e.push(L(ox-3,0,ox+bd+3,0,'#1a1a1a',2.5));
+    e.push(T(ox+bd/2,-3,'EAST ELEVATION',undefined,undefined,10,'#333','700'));
+    e.push(T((bw+ox+bd)/2,-8,'ELEVATIONS — FRONT & EAST VIEWS',undefined,undefined,10,'#333','700'));
+    newSheets.push({title:'SHEET A7: ELEVATIONS',xlim:[-14,ox+bd+18],ylim:[-12,th+14],elements:e});
+  }
+  if(!existing.has('A8')){
+    const e=[];
+    e.push(R(0,0,wt*2,th,'#888','#222',2));e.push(R(bw-wt*2,0,wt*2,th,'#888','#222',2));
+    for(let f=0;f<=fl;f++)e.push(R(0,f*fh-.3,bw,.6,'#aaa','#333',1.5));
+    const rc=['#fef9e7','#ebf5fb','#e8f8f5'];
+    const rn=[['LIVING ROOM','KITCHEN','GARAGE'],['MASTER BED.','BEDROOM 2','FAMILY RM']];
+    for(let f=0;f<fl;f++){const rw=Math.floor((bw-wt*4)/3);for(let ri=0;ri<3;ri++){e.push(R(wt*2+ri*rw,f*fh+.3,rw-wt*.5,fh-.6,rc[ri],'#666',.6));const lbl=(f<rn.length?rn[f][ri]:`ROOM ${f*3+ri+1}`);e.push(T(wt*2+ri*rw+rw/2,f*fh+fh/2,lbl,undefined,undefined,9,'#444','500'));}}
+    e.push(R(0,th,bw,.5,'#3a2818','#111',2));e.push(R(-wt,-.3-wt*1.5,bw+wt*2,wt*1.5,'#aaa','#444',1.5,'/'));
+    e.push(L(-4,0,bw+6,0,'#1a1a1a',3));e.push(T(bw*.18,-1.5,'G.L.',undefined,undefined,8,'#333','700'));
+    for(let f=0;f<=fl;f++){e.push(L(bw+.5,f*fh,bw+4,f*fh,'green',1));const lv=f===0?'G.F.L.':f===fl?'ROOF':('FL.'+f);e.push(T(bw+10,f*fh,`${lv} = ${(f*fh*12)}"`,undefined,undefined,8,'green','500'));}
+    e.push(D(0,-4,bw,-4));e.push(DL(bw/2,-6,`${bw}'-0"`));e.push(D(-4,0,-4,th));e.push(DL(-7,th/2,`${th}'-0"`,90));
+    e.push(T(bw/2,-9,'SECTION A-A — LONGITUDINAL',undefined,undefined,10,'#333','700'));
+    newSheets.push({title:'SHEET A8: SECTION VIEW',xlim:[-14,bw+30],ylim:[-10,th+14],elements:e});
+  }
+  if(!existing.has('A9')){
+    const e=[];e.push(R(0,0,bw,bd,'#fafaf8','#333',2));
+    const epx=wt*1.5,epy=bd/2;e.push(R(epx,epy-2,3,4,'#fff9c4','#e8a000',1.5));e.push(T(epx+1.5,epy,'E-PANEL',undefined,undefined,7,'#a06000','700'));
+    const circuits=[[bw*.2,bd*.75],[bw*.5,bd*.8],[bw*.75,bd*.7],[bw*.2,bd*.3],[bw*.55,bd*.2],[bw*.75,bd*.3]];
+    for(const[cx2,cy2]of circuits){e.push(L(epx+3,epy,cx2,cy2,'#e8a000',.8));e.push(R(cx2-.8,cy2-.8,1.6,1.6,'#fff9c4','#e8a000',1));}
+    const wetZones=[[bw*.08,bd*.1,9,7,'BATHROOM'],[bw*.55,bd*.8,11,8,'KITCHEN'],[bw*.72,bd*.05,8,6,'WC']];
+    for(const[wx,wy,ww2,wh2,wl]of wetZones){e.push(R(wx,wy,ww2,wh2,'#e3f2fd','#1a5dc4',1.2));e.push(T(wx+ww2/2,wy+wh2/2,wl,undefined,undefined,8,'#1a5dc4','600'));}
+    const dh2=2.5;e.push(R(wt,bd/2-dh2/2,bw-wt*2,dh2,'#eceff1','#607d8b',1.2));e.push(T(bw/2,bd/2,'MAIN SUPPLY DUCT',undefined,undefined,8,'#607d8b','600'));
+    e.push(D(0,-4,bw,-4));e.push(DL(bw/2,-6,`${bw}'-0"`));e.push(D(-4,0,-4,bd));e.push(DL(-7,bd/2,`${bd}'-0"`,90));
+    e.push(T(bw/2,-9,'MEP SERVICES LAYOUT — GROUND FLOOR',undefined,undefined,9,'#333','700'));
+    newSheets.push({title:'SHEET A9: MEP LAYOUT',xlim:[-14,bw+32],ylim:[-12,bd+16],elements:e});
+  }
+  return newSheets;
+}
+
+// ── MAIN RENDER ───────────────────────────────────────
+const mlPrs=new MatplotlibParser(),aplPrs=new APLParser(),localGen=new LocalBuildingGenerator();
+
+function extractSheetId(title){
+  const m=title.match(/A(\d+)/);return m?'A'+m[1]:'A4';
+}
+
+function doRender(){
+  const code=document.getElementById('code-editor').value.trim();
+  if(!code){toast('No code to render','err');return;}
+  STATE.code=code;setStatus('rendering');
+  const btn=document.getElementById('render-btn');
+  btn.innerHTML='<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="animation:spin .8s linear infinite"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4"/></svg> RENDERING…';
+  btn.disabled=true;
+  setTimeout(()=>{
+    try{
+      let sheets=[],building=null;
+      const isPy=code.includes('patches.Rectangle')||code.includes('ax1.')||code.includes('import matplotlib');
+      const isAPL=code.includes('Building')&&code.includes('Space');
+      if(isPy)sheets=mlPrs.parse(code);
+      else if(isAPL){sheets=aplPrs.parse(code);if(sheets.length)building=sheets[0].building;}
+      if(!sheets.length){showErrs(['No recognizable architectural code found.']);setStatus('error');}
+      else{
+        hideErrs();STATE.allParsed=sheets;
+        if(!building){
+          outer: for(const sh of sheets){for(const e of sh.elements){if(e.type==='rect'&&e.w>40&&e.h>15&&e.fill==='white'){building={width:e.w,depth:e.h,floors:sheets.filter(s=>s.title.includes('FLOOR')||s.title.includes('PLAN')).length||2,floorHeight:10,wallThickness:.67,name:'Building'};break outer;}}}
+        }
+        STATE.building=building||{width:80,depth:40,floors:sheets.length,floorHeight:10,wallThickness:.67,name:'Building'};
+        sheets=autoGenerateMissingSheets(sheets,STATE.building);
+        STATE.allParsed=sheets;
+        for(const sh of sheets){const id=extractSheetId(sh.title);const sts=document.getElementById('sts-'+id);if(sts)sts.className='sheet-status ok';}
+        if(sheets.length){STATE.currentSheet=extractSheetId(sheets[0].title);}
+        updateSheetTabs();renderCurrentSheet();updateStats();updateCost();
+        setStatus('ready');toast(`${sheets.length} sheet${sheets.length>1?'s':''} rendered`,'ok');
+        setTimeout(()=>doZoom(0,true),80);
+      }
+    }catch(err){showErrs([`Error: ${err.message||err}`]);setStatus('error');console.error(err);}
+    btn.innerHTML='<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg> RENDER ALL SHEETS';
+    btn.disabled=false;
+  },40);
+}
+
+function updateSheetTabs(){
+  document.querySelectorAll('.stab').forEach(t=>{t.classList.remove('rendered','drawmode');});
+  for(const sh of STATE.allParsed){
+    const id=extractSheetId(sh.title);
+    const tab=document.getElementById('stab-'+id);if(tab)tab.classList.add('rendered');
+    const dot=document.getElementById('sts-'+id);if(dot)dot.className='sheet-status ok';
+  }
+  for(const id of Object.keys(STATE.drawModel)){
+    const tab=document.getElementById('stab-'+id);if(tab&&!tab.classList.contains('rendered'))tab.classList.add('drawmode');
+    const dot=document.getElementById('sts-'+id);if(dot&&!dot.classList.contains('ok'))dot.className='sheet-status draw';
+  }
+}
+
+function renderCurrentSheet(){
+  const id=STATE.currentSheet;
+  const parsedSheet=STATE.allParsed.find(s=>extractSheetId(s.title)===id);
+  const drawData=STATE.drawModel[id];
+
+  document.querySelectorAll('.sheet-item').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('.stab').forEach(e=>e.classList.remove('on'));
+  document.getElementById('nav-'+id)?.classList.add('on');
+  document.getElementById('stab-'+id)?.classList.add('on');
+
+  if(STATE.viewMode==='3d'){show3D('main');return;}
+
+  const svgCon=document.getElementById('svg-container');
+
+  // Merge parsed + draw layers
+  let sheet=parsedSheet;
+  if(parsedSheet&&drawData&&drawData.elements&&drawData.elements.length){
+    sheet={...parsedSheet,elements:[...parsedSheet.elements,...drawData.elements]};
+  }else if(!sheet&&drawData&&drawData.elements){
+    sheet=drawData;
+  }
+
+  if(!sheet){
+    svgCon.innerHTML=STATE.allParsed.length||Object.keys(STATE.drawModel).length
+      ?`<div class="canvas-empty"><div class="canvas-empty-icon" style="font-size:36px;opacity:.4">📋</div><div class="canvas-empty-title" style="font-size:18px">${id}: NOT GENERATED</div><div class="canvas-empty-sub">This sheet was not included in the drawing set.<br>${STATE.drawMode?'Draw elements here using the Draw toolbar.':'Enable Draw Mode (D) to draw on this sheet.'}</div></div>`
+      :'<div class="canvas-empty" id="empty-state"><div class="canvas-empty-icon">🏗</div><div class="canvas-empty-title">ARCHITECT MINDS CLOUD STUDIO</div><div class="canvas-empty-sub">Paste Python matplotlib code → click RENDER ALL SHEETS<br>Or press <strong>D</strong> to enter Draw Mode<br>Or use the AI assistant</div></div>';
+    if(STATE.drawMode)setupDrawCanvas(STATE.drawModel[id]||{title:`SHEET ${id}`,xlim:[-10,90],ylim:[-10,55],elements:[]});
+    return;
+  }
+
+  const opts={
+    showGrid:document.getElementById('tog-grid')?.checked??true,
+    showDims:document.getElementById('tog-dims')?.checked??true,
+    showLabels:document.getElementById('tog-labels')?.checked??true,
+    showDoors:document.getElementById('tog-doors')?.checked??true,
+    showWins:document.getElementById('tog-wins')?.checked??true,
+    showHatch:document.getElementById('tog-hatch')?.checked??true,
+    layers:STATE.layers,
+  };
+  const renderer=new ArchSVGRenderer(sheet,opts);
+  const svgStr=renderer.render(STATE.zoom);
+  svgCon.innerHTML=svgStr;
+
+  // Status bar
+  const{xlim,ylim}=sheet;
+  const bw=(xlim[1]-xlim[0]).toFixed(0),bh=(ylim[1]-ylim[0]).toFixed(0);
+  document.getElementById('sb-sheet').textContent=sheet.title.match(/SHEET \w+/)?.[0]||sheet.title;
+  document.getElementById('sb-dims').textContent=`${bw}' × ${bh}'`;
+  const rooms=renderer.getRooms();
+  document.getElementById('sb-rooms').textContent=`${rooms.length} rooms`;
+  document.getElementById('nav-active').textContent=id;
+  document.getElementById('nav-scale').textContent=`1:${Math.round(96/STATE.zoom)}`;
+  document.getElementById('tb-scale').textContent=`Scale: 1:${Math.round(96/STATE.zoom)}`;
+  updateRoomList(rooms,sheet);
+
+  if(STATE.viewMode==='split'){
+    const sc=document.getElementById('svg-container-split');
+    if(sc)sc.innerHTML=renderer.render(STATE.zoom*.6);
+    show3D('split');
+  }
+
+  // Draw canvas overlay
+  if(STATE.drawMode)setupDrawCanvas(sheet);
+  else{const dc=document.getElementById('draw-canvas');if(dc)dc.classList.remove('active');}
+}
+
+function rerender(){if(STATE.allParsed.length||Object.keys(STATE.drawModel).length)renderCurrentSheet();}
+
+function updateRoomList(rooms,sh){
+  const rl=document.getElementById('room-list');if(!rl)return;
+  const COLORS=['#fef9e7','#ebf5fb','#fef5e7','#f9f0ff','#f0f0f0','#fff0f0','#f0fff0','#eef0ff'];
+  const labels=(sh&&sh.elements?sh.elements:[]).filter(e=>e&&e.type==='text'&&e.ha==='center'&&e.va==='center'&&e.text&&e.text.includes('\n')).slice(0,20);
+  const display=labels.length?labels:rooms.map((r,i)=>({text:`ROOM ${i+1}\n${r.w.toFixed(0)}' x ${r.h.toFixed(0)}'`,fill:r.fill}));
+  if(!display.length){rl.innerHTML='<div style="padding:8px 10px;font-size:11px;color:var(--muted)">No rooms detected</div>';return;}
+  rl.innerHTML=display.map((r,i)=>{
+    const lines=(r.text||'').split('\n');const name=lines[0]||'Room';const sz=lines[1]||'';
+    const col=r.fill||COLORS[i%COLORS.length];
+    return`<div class="room-item"><div class="room-swatch" style="background:${col}"></div><span class="room-name">${name}</span><span class="room-sz">${sz}</span></div>`;
+  }).join('');
+}
+
+function updateStats(){
+  const b=STATE.building;if(!b||!b.width)return;
+  const ta=b.width*b.depth*(b.floors||2);
+  document.getElementById('p-area').textContent=ta.toLocaleString()+' sqft';
+  document.getElementById('p-fp').textContent=`${b.width}' × ${b.depth}'`;
+  document.getElementById('p-fl').textContent=b.floors||2;
+  document.getElementById('p-fh').textContent=(b.floorHeight||10)+"'";
+  const totalRooms=STATE.allParsed.reduce((n,s)=>n+((s.elements||[]).filter(e=>e&&e.type==='text'&&e.ha==='center'&&e.va==='center'&&e.text?.includes('\n')).length),0);
+  document.getElementById('p-rm').textContent=totalRooms||'—';
+  document.getElementById('nav-rooms').textContent=totalRooms||'—';
+}
+
+function updateCost(){
+  const cost=estimateCost(STATE.building,STATE.allParsed);if(!cost)return;
+  document.getElementById('cost-bd').innerHTML=
+    cost.items.map(i=>`<div class="cost-row"><span class="cost-key">${i.k}</span><span class="cost-val">$${i.v.toLocaleString()}</span></div>`).join('')+
+    `<div class="cost-row" style="border-top:1px solid var(--brd);margin-top:2px"><span class="cost-key">Contingency (10%)</span><span class="cost-val">$${cost.con.toLocaleString()}</span></div>`+
+    `<div class="cost-total"><span>TOTAL ESTIMATE</span><span>$${cost.tot.toLocaleString()}</span></div>`+
+    `<div style="padding:3px 10px 8px;font-size:9.5px;color:var(--muted)">$${cost.sqft}/sqft · ${cost.ta.toLocaleString()} sqft</div>`;
+  document.getElementById('bom-bd').innerHTML=cost.bom.map(i=>`<div class="bom-row"><span class="bom-m">${i.m}</span><span class="bom-q">${i.q.toLocaleString()}</span></div>`).join('');
+}
+
+// ── UI CONTROLS ───────────────────────────────────────
+function initUI(){
+  buildNav();buildTabs();
+  // Keyboard
+  document.addEventListener('keydown',e=>{
+    const inInput=e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT';
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();doRender();}
+    if((e.ctrlKey||e.metaKey)&&(e.key==='='||e.key==='+')){e.preventDefault();doZoom(.2);}
+    if((e.ctrlKey||e.metaKey)&&e.key==='-'){e.preventDefault();doZoom(-.2);}
+    if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();doZoom(0,true);}
+    if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undoDraw();}
+    if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.shiftKey&&e.key==='Z'))){e.preventDefault();redoDraw();}
+    if(inInput)return;
+    if(e.key==='d'||e.key==='D')toggleDrawMode();
+    if(STATE.drawMode){
+      const toolKeys={v:'select',w:'wall',r:'room',o:'door',n:'window',s:'stair',m:'dim',t:'text',e:'erase'};
+      if(toolKeys[e.key.toLowerCase()])setDrawTool(toolKeys[e.key.toLowerCase()]);
+      if(e.key==='Escape')cancelDraw();
+      if(e.key==='Delete'&&DRAW.selected!=null){
+        const m=STATE.drawModel[STATE.currentSheet];
+        if(m&&m.elements)m.elements.splice(DRAW.selected,1);
+        DRAW.selected=null;saveHistory();renderCurrentSheet();
+      }
+    }
+  });
+  // Room dialog buttons
+  document.getElementById('rd-ok').onclick=()=>confirmRoom();
+  document.getElementById('rd-cancel').onclick=()=>document.getElementById('room-dialog').classList.remove('show');
+  document.getElementById('room-dialog').onclick=e=>{if(e.target===document.getElementById('room-dialog'))e.currentTarget.classList.remove('show');};
+  // Wheel zoom on 2D view
+  document.getElementById('view-2d').addEventListener('wheel',onViewWheel,{passive:false});
+  // Pan on 2D view
+  const v2d=document.getElementById('view-2d');
+  v2d.addEventListener('mousedown',e=>{if(e.button===1||(e.button===0&&STATE.activeTool==='select'&&!STATE.drawMode)){if(e.button===1||e.spaceKey){STATE.panning=true;STATE.panStart={x:e.clientX,y:e.clientY};STATE.panOrigin={x:v2d.scrollLeft,y:v2d.scrollTop};e.preventDefault();}}});
+  v2d.addEventListener('mousemove',e=>{if(STATE.panning){v2d.scrollLeft=STATE.panOrigin.x-(e.clientX-STATE.panStart.x);v2d.scrollTop=STATE.panOrigin.y-(e.clientY-STATE.panStart.y);}});
+  v2d.addEventListener('mouseup',()=>STATE.panning=false);
+  loadExample('residential');
+}
+
+function buildNav(){
+  const l=document.getElementById('sheet-list');
+  l.innerHTML=SHEET_DEFS.map(s=>`
+    <div class="sheet-item" id="nav-${s.id}" onclick="selectSheet('${s.id}')">
+      <span class="sheet-num">${s.id}</span>
+      <span class="sheet-name">${s.name}</span>
+      <span class="sheet-status" id="sts-${s.id}"></span>
+    </div>`).join('');
+}
+
+function buildTabs(){
+  const t=document.getElementById('sheet-tabs');
+  t.innerHTML=SHEET_DEFS.map(s=>`<div class="stab" id="stab-${s.id}" onclick="selectSheet('${s.id}')">${s.id}: ${s.short}</div>`).join('');
+}
+
+function selectSheet(id){
+  STATE.currentSheet=id;renderCurrentSheet();
+  document.querySelectorAll('.sheet-item,.stab').forEach(e=>e.classList.remove('on'));
+  document.getElementById('nav-'+id)?.classList.add('on');
+  document.getElementById('stab-'+id)?.classList.add('on');
+  document.getElementById('nav-active').textContent=id;
+}
+
+function loadExample(key){
+  const code=EXAMPLES[key];if(!code)return;
+  STATE.code=code;document.getElementById('code-editor').value=code;updateCodeInfo();doRender();
+}
+
+function sTab(t){
+  ['code','ai','props'].forEach(k=>{
+    document.getElementById('tab-'+k).classList.toggle('on',k===t);
+    document.getElementById('pane-'+k).classList.toggle('on',k===t);
+  });
+}
+
+function setViewMode(m){
+  STATE.viewMode=m;
+  ['2d','3d','sp'].forEach(k=>document.getElementById('vb-'+k).classList.toggle('on',k===m||(k==='sp'&&m==='split')));
+  const v2d=document.getElementById('view-2d');
+  const v3d=document.getElementById('view-3d');
+  const vsp=document.getElementById('view-split');
+  if(v2d)v2d.classList.toggle('hidden',m!=='2d');
+  if(v3d)v3d.classList.toggle('active',m==='3d');
+  if(vsp)vsp.classList.toggle('active',m==='split');
+  if(STATE.allParsed.length||Object.keys(STATE.drawModel).length){
+    if(m==='3d'||m==='split')setTimeout(()=>renderCurrentSheet(),30);
+    else renderCurrentSheet();
+  }
+}
+
+function doZoom(d,fit=false){
+  if(fit){
+    const sh=STATE.allParsed.find(s=>extractSheetId(s.title)===STATE.currentSheet)||STATE.allParsed[0]||STATE.drawModel[STATE.currentSheet];
+    if(sh){
+      const vp=document.getElementById('view-2d');
+      if(vp){const vpW=vp.clientWidth-80,vpH=vp.clientHeight-80;const shW=(sh.xlim[1]-sh.xlim[0])*8,shH=(sh.ylim[1]-sh.ylim[0])*8;STATE.zoom=Math.min(vpW/shW,vpH/shH,2.5);STATE.zoom=Math.max(STATE.zoom,.25);}
+    }else STATE.zoom=1;
+  }else{STATE.zoom=Math.max(.25,Math.min(4,STATE.zoom+d));}
+  document.getElementById('zc').textContent=Math.round(STATE.zoom*100)+'%';
+  document.getElementById('tb-scale').textContent=`Scale: 1:${Math.round(96/STATE.zoom)}`;
+  renderCurrentSheet();
+}
+
+function onViewWheel(e){
+  if(e.ctrlKey||e.metaKey){e.preventDefault();doZoom(e.deltaY<0?.15:-.15);}
+}
+
+function trackCoords(e){
+  const vp=e.currentTarget;if(!vp)return;
+  const rect=vp.getBoundingClientRect();
+  const sh=STATE.allParsed.find(s=>extractSheetId(s.title)===STATE.currentSheet)||STATE.allParsed[0]||STATE.drawModel[STATE.currentSheet];
+  if(!sh)return;
+  const sc=8*STATE.zoom,pad=24;
+  const px=e.clientX-rect.left+vp.scrollLeft-pad;
+  const py=e.clientY-rect.top+vp.scrollTop-pad;
+  const matX=px/sc+sh.xlim[0];const matY=sh.ylim[1]-py/sc;
+  document.getElementById('tb-coords').textContent=`${matX.toFixed(1)}' , ${matY.toFixed(1)}'`;
+}
+
+function toggleDrawMode(){
+  STATE.drawMode=!STATE.drawMode;
+  document.getElementById('draw-toolbar').classList.toggle('visible',STATE.drawMode);
+  const btn=document.getElementById('draw-toggle-btn');
+  btn.className=STATE.drawMode?'hbtn hbtn-gold':'hbtn hbtn-ghost';
+  btn.textContent=STATE.drawMode?'✏️ EXIT DRAW':'✏️ DRAW MODE';
+  if(!STATE.drawMode){const dc=document.getElementById('draw-canvas');if(dc)dc.remove();DRAW.canvas=null;DRAW.drawing=false;DRAW.wallPts=[];}
+  setStatus(STATE.drawMode?'draw':'ready');
+  renderCurrentSheet();
+  if(STATE.drawMode)toast('Draw Mode ON — use toolbar tools','info');
+}
+
+function setDrawTool(tool){
+  STATE.activeTool=tool;
+  document.querySelectorAll('.dtbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('dt-'+tool)?.classList.add('on');
+  if(DRAW.canvas){DRAW.canvas.style.cursor=TOOL_CURSORS[tool]||'crosshair';}
+  document.getElementById('nav-tool-hint').textContent=TOOL_HINTS[tool]||'';
+  cancelDraw();
+}
+
+function toggleLayer(el){
+  const layer=el.dataset.layer;STATE.layers[layer]=!STATE.layers[layer];
+  el.classList.toggle('hidden-layer',!STATE.layers[layer]);
+  rerender();
+}
+
+function confirmRoom(){
+  const pRect=DRAW.pendingRect;if(!pRect)return;
+  const name=document.getElementById('rd-name').value.trim()||'ROOM';
+  const type=document.getElementById('rd-type').value;
+  const fill=ROOM_COLORS[type]||ROOM_COLORS.default;
+  const id=STATE.currentSheet;ensureDrawModel(id);const m=STATE.drawModel[id];
+  m.elements.push({type:'rect',x:pRect.x,y:pRect.y,w:pRect.w,h:pRect.h,fill,stroke:'#404040',linewidth:.8,hatch:null});
+  m.elements.push({type:'text',x:pRect.x+pRect.w/2,y:pRect.y+pRect.h/2,text:`${name.toUpperCase()}\n${Math.round(pRect.w)}' x ${Math.round(pRect.h)}'`,ha:'center',va:'center',fs:10,color:'#222',weight:'600'});
+  document.getElementById('room-dialog').classList.remove('show');
+  DRAW.pendingRect=null;saveHistory();renderCurrentSheet();
+  updateSheetTabs();toast(`${name} added`,'ok');
+}
+
+function onCodeChange(){STATE.code=document.getElementById('code-editor').value;updateCodeInfo();}
+function onCodeKey(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();doRender();}
+  if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.slice(0,s)+'  '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+2;STATE.code=t.value;}
+}
+function updateCodeInfo(){const l=STATE.code.split('\n').length;document.getElementById('code-info').textContent=`${l} lines · Python/APL`;}
+
+function setStatus(s){
+  const dot=document.getElementById('sb-dot'),txt=document.getElementById('sb-txt');
+  const m={ready:['g','Rendered'],rendering:['y','Rendering…'],error:['r','Error'],draw:['b','Draw Mode']};
+  const[cls,label]=m[s]||['g','Ready'];dot.className=`sb-dot ${cls}`;txt.textContent=label;
+}
+
+function showErrs(errs){
+  const e=document.getElementById('err-box');e.style.display='block';
+  e.innerHTML=errs.map(r=>`<div class="err-item">⚠ ${r}</div>`).join('');
+  document.getElementById('code-badge').className='badge badge-r';
+  document.getElementById('code-badge').textContent=errs.length+' error'+(errs.length>1?'s':'');
+}
+function hideErrs(){document.getElementById('err-box').style.display='none';document.getElementById('code-badge').className='badge badge-g';document.getElementById('code-badge').textContent='Valid';}
+
+// ── AI INTEGRATION ────────────────────────────────────
+async function doAI(){
+  const prompt=document.getElementById('ai-input').value.trim();if(!prompt)return;
+  document.getElementById('ai-btn').disabled=true;
+  document.getElementById('ai-overlay').classList.add('show');
+  const msgs=['Parsing building requirements…','Planning spatial layout…','Generating floor plans…','Adding doors and windows…','Finalizing drawings…'];
+  let mi=0;const intv=setInterval(()=>{document.getElementById('ai-spin-txt').textContent=msgs[mi++%msgs.length];},1400);
+
+  try{
+    // Try Anthropic API first
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:8000,
+        system:`You are a professional architect. Convert the building description into complete Python matplotlib code generating professional architectural drawings. Rules:
+- Use patches.Rectangle() for all rooms, walls, features
+- Use ax.plot([x1,x2],[y1,y2], color='red', linewidth=4) for doors
+- Use ax.plot([x1,x2],[y1,y2], color='blue', linewidth=3) for windows
+- Use ax.annotate('', arrowprops=dict(arrowstyle='<->', color='green')) for dimensions
+- Room labels use \\n: 'ROOM NAME\\n16\\' x 20\\''
+- Stairs: hatch='///', facecolor='#bdbdbd'
+- Always include set_xlim, set_ylim, set_aspect('equal'), axis('off')
+- Output ONLY valid Python. No markdown.`,
+        messages:[{role:'user',content:`Generate complete Python matplotlib architectural drawing code for: ${prompt}`}]
+      })
+    });
+    if(!res.ok)throw new Error('API '+res.status);
+    const d=await res.json();
+    let code=(d.content?.[0]?.text||'').replace(/```python?\n?/g,'').replace(/```\n?/g,'').trim();
+    if(code&&code.includes('matplotlib')){applyAICode(code,prompt);}
+    else throw new Error('Invalid response');
+  }catch(err){
+    // Local fallback — always works
+    console.log('API unavailable, using local generator');
+    const code=localGen.generate(prompt);
+    applyAICode(code,prompt,true);
+  }
+
+  clearInterval(intv);
+  document.getElementById('ai-overlay').classList.remove('show');
+  document.getElementById('ai-btn').disabled=false;
+}
+
+function applyAICode(code,prompt,isLocal=false){
+  STATE.code=code;document.getElementById('code-editor').value=code;updateCodeInfo();sTab('code');
+  document.getElementById('ai-result').style.display='block';
+  document.getElementById('ai-result').textContent=`✓ ${isLocal?'Local AI':'Claude AI'}: "${prompt.slice(0,60)}${prompt.length>60?'…':''}"`;
+  setTimeout(()=>doRender(),100);
+  toast(isLocal?'Building generated (local AI)!':'AI drawings generated!','ok');
+}
+
+function setQ(t){document.getElementById('ai-input').value=t;}
+
+// ── EXPORT ────────────────────────────────────────────
+function expSVG(){
+  closeDD();
+  const id=STATE.currentSheet;
+  const sh=STATE.allParsed.find(s=>extractSheetId(s.title)===id)||STATE.allParsed[0];
+  if(!sh){toast('Render first','err');return;}
+  const renderer=new ArchSVGRenderer(sh,{showGrid:true,showDims:true,showLabels:true,showDoors:true,showWins:true,showHatch:true});
+  const svgStr=renderer.render(1.5);
+  const blob=new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${svgStr}`],{type:'image/svg+xml'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`sheet-${id}.svg`;a.click();toast('SVG exported!','ok');
+}
+function expPY(){
+  closeDD();if(!STATE.code){toast('No code to export','err');return;}
+  const blob=new Blob([STATE.code],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='architect-minds-drawing.py';a.click();toast('Python exported!','ok');
+}
+function expJSON(){
+  closeDD();
+  const data=JSON.stringify({allParsed:STATE.allParsed,drawModel:STATE.drawModel,building:STATE.building},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='architect-minds-project.json';a.click();toast('JSON exported!','ok');
+}
+function doPrint(){
+  window.print();
+}
+function toggleExp(){document.getElementById('exp-menu').classList.toggle('show');}
+function closeDD(){document.getElementById('exp-menu').classList.remove('show');}
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDD();});
+
+// ── RESIZE PANELS ─────────────────────────────────────
+let rsz={side:null,sx:0,sw:0};
+function startRsz(e,side){
+  rsz.side=side;rsz.sx=e.clientX;
+  const panel=side==='L'?document.getElementById('nav-panel'):document.getElementById('right-panel');
+  rsz.sw=panel.offsetWidth;
+  document.addEventListener('mousemove',doRsz);document.addEventListener('mouseup',stopRsz);e.preventDefault();
+}
+function doRsz(e){
+  if(!rsz.side)return;
+  const d=e.clientX-rsz.sx;
+  if(rsz.side==='L'){document.getElementById('nav-panel').style.width=Math.max(160,Math.min(400,rsz.sw+d))+'px';}
+  else{document.getElementById('right-panel').style.width=Math.max(240,Math.min(500,rsz.sw-d))+'px';}
+}
+function stopRsz(){rsz.side=null;document.removeEventListener('mousemove',doRsz);document.removeEventListener('mouseup',stopRsz);}
+
+// ── TOAST ─────────────────────────────────────────────
+let _nt;
+function toast(msg,type='ok'){
+  const n=document.getElementById('notif');n.textContent=msg;n.className=`notif ${type} show`;
+  clearTimeout(_nt);_nt=setTimeout(()=>n.classList.remove('show'),2800);
+}
+
+// ── TEMPLATE SELECTOR ─────────────────────────────────
+document.getElementById('template-sel').addEventListener('change',function(){if(this.value){loadExample(this.value);this.value='';}});
+
+// ── BOOT ──────────────────────────────────────────────
+initUI();
+
+function genCodeFromDraw(){
+  const id=STATE.currentSheet;
+  const m=STATE.drawModel[id];
+  if(!m||!m.elements.length){toast('No drawn elements to convert','err');return;}
+  // Generate matplotlib-compatible code from draw model
+  const xl=m.xlim,yl=m.ylim;
+  const W=xl[1]-xl[0]-20,D=yl[1]-yl[0]-20;
+  const lines=['import matplotlib.pyplot as plt','import matplotlib.patches as patches','',
+    'fig, ax1 = plt.subplots(1, 1, figsize=(16, 12))',
+    `ax1.set_title('${m.title}', fontsize=16, fontweight='bold', loc='left', pad=20)`,''];
+  for(const e of m.elements){
+    if(e.type==='rect'){
+      const h=e.hatch?`, hatch='${e.hatch}'`:'';
+      lines.push(`ax1.add_patch(patches.Rectangle((${e.x}, ${e.y}), ${e.w}, ${e.h}, facecolor='${e.fill||'white'}', edgecolor='${e.stroke||'black'}', linewidth=${e.linewidth||1}${h}))`);
+    }else if(e.type==='line'){
+      lines.push(`ax1.plot([${e.xvals.join(', ')}], [${e.yvals.join(', ')}], color='${e.color||'black'}', linewidth=${e.linewidth||1})`);
+    }else if(e.type==='text'){
+      const txt=String(e.text||'').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+      lines.push(`ax1.text(${e.x}, ${e.y}, '${txt}', ha='${e.ha||'center'}', va='${e.va||'center'}', fontsize=${e.fs||10})`);
+    }else if(e.type==='dimline'){
+      lines.push(`ax1.annotate('', xy=(${e.x2}, ${e.y2}), xytext=(${e.x1}, ${e.y1}), arrowprops=dict(arrowstyle='<->', color='green', lw=1.5))`);
+    }
+  }
+  lines.push(`ax1.set_xlim(${xl[0]}, ${xl[1]})`);
+  lines.push(`ax1.set_ylim(${yl[0]}, ${yl[1]})`);
+  lines.push(`ax1.set_aspect('equal')`,`ax1.axis('off')`,'','plt.tight_layout()','plt.show()');
+  const code=lines.join('\n');
+  STATE.code=code;
+  document.getElementById('code-editor').value=code;
+  updateCodeInfo();sTab('code');
+  toast('Drawing converted to Python code!','ok');
+}
+</script>
+</body>
+</html>
+</body>
+</html>
